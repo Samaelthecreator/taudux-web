@@ -22,7 +22,7 @@ bloque, titulo, sesion, duracion_min, modo_test (salida | funcion)
 ...
 ```
 
-- Los pasos se numeran en orden desde 1.
+- Los pasos se numeran en orden desde 1. Un paso puede llevar `{#id}` y, después, `{opcional}` (por ejemplo `## Paso 5 · Ejercicio 🔴 · Título {#id} {opcional}`): un paso opcional no bloquea a los siguientes y no cuenta para el avance ni para concluir el bloque.
 - Nunca hay dos pasos de teoría seguidos.
 - Nivel del ejercicio: 🟢 básico, 🟡 intermedio, 🔴 reto.
 

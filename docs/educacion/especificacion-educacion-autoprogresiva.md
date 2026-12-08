@@ -40,7 +40,7 @@ Este documento define el modelo de datos, los roles, los flujos, el formato del 
 | D11 | Lenguajes | **Se agregan poco a poco.** Hoy solo Python; el formato ya incluye `runtime` para no cerrarle la puerta a R o SQL. | Cada runtime nuevo es un trabajo aparte, cuando un curso lo necesite. |
 | D13 | Qué dice cada constancia | **Finalización:** solo que completó el curso. **Examen:** que obtuvo calificación aprobatoria, **sin decir el puntaje**. **Proyecto:** el nombre del proyecto y su **carga estimada en horas**, con una referencia al proyecto en la página de verificación (no una URL impresa en el documento). | Las horas las define Taudux por proyecto, no el alumno. La referencia apunta al proyecto del catálogo, no a la entrega del alumno. |
 | D14 | Modos de navegación | **Cada grupo trabaja en uno de dos modos.** `progresivo`: cada paso se desbloquea al completar el anterior. `libre` ("con profesor"): se puede saltar a cualquier paso, pero un paso solo cuenta como completado si la teoría se marcó como vista o el ejercicio pasó todos sus tests. El grupo abierto de un curso público es siempre `progresivo`. | Columna `edu_grupos.modo_navegacion`; la regla de desbloqueo (§3.4) y el reproductor (§8.1) dependen de ella. |
-| D15 | Formato de contenido 1.1 | La plataforma **acepta el formato que usa el contenido ya escrito** y no al revés: tests con `preparacion` y `llamada` (un único modo de test), `nivel` por ejercicio, tres ejemplos por tema de teoría y Markdown extendido (callouts y LaTeX). La spec original (§6) se ajustó en consecuencia. | Se retira el modo `funcion` con `args`/`esperado` del formato 1. Ver §6.4, §6.5 y §6.9. |
+| D15 | Formato de contenido 1.1 | La plataforma **acepta el formato que usa el contenido ya escrito** y no al revés: tests con `preparacion` y `llamada` (un único modo de test), `nivel` por ejercicio, tres ejemplos por tema de teoría, pasos `opcional` y Markdown extendido (callouts y LaTeX). La spec original (§6) se ajustó en consecuencia. | Se retira el modo `funcion` con `args`/`esperado` del formato 1. Ver §6.4, §6.5 y §6.9. |
 | D12 | Cobro del proyecto | **La revisión es gratis.** Al aprobarse el proyecto se habilita la opción de obtener el certificado, y ahí se cobra. | El tiempo de los evaluadores no genera ingreso por entrega, así que el sistema limita las entregas a medias (ver valores por defecto). |
 
 ### Valores por defecto (decididos aquí, se pueden cambiar)
@@ -167,6 +167,7 @@ Hay dos mitades:
 | `minutos` | int null | Duración estimada |
 | `codigo_inicial` | text null | Solo ejercicio |
 | `modo_test` | text null | `salida` (único valor en el formato 1; D15) |
+| `opcional` | bool | `false` por defecto. Un paso opcional **no bloquea** a los siguientes y **no cuenta** para el avance ni para concluir el bloque o el curso (el prototipo muestra "Opcional" y un botón "Omitir"). Hoy solo lo usa el último ejercicio del repaso integrador. |
 | `nivel` | text null | Solo ejercicio: `basico`, `intermedio` o `reto`. El paquete trae 🟢 🟡 🔴 y se convierte al cargar. |
 | `intentos_para_solucion` | int | Ya resuelto con el valor por defecto del curso |
 | `tiempo_limite_ms` | int | Ya resuelto con el valor por defecto del curso |
@@ -251,7 +252,7 @@ Hay dos mitades:
 
 ### 3.4 Reglas de desbloqueo con versiones (D4)
 
-En un grupo `libre` (D14) todos los pasos están desbloqueados y lo único que cambia es cuándo cuenta un paso como completado: la teoría, al marcarla como vista; el ejercicio, al pasar todos sus tests. Lo que sigue aplica a los grupos `progresivo`.
+En un grupo `libre` (D14) todos los pasos están desbloqueados y lo único que cambia es cuándo cuenta un paso como completado: la teoría, al marcarla como vista; el ejercicio, al pasar todos sus tests. Lo que sigue aplica a los grupos `progresivo`. **Los pasos `opcional` se saltan:** no cuentan como "paso anterior" para bloquear al siguiente, y no cuentan para el avance (§8.4) ni para completar el curso.
 
 Un paso `p` de la versión vigente está **desbloqueado** si se cumple cualquiera de estas condiciones:
 
@@ -778,6 +779,7 @@ clave: que-es-python           # estable; única en TODO el curso
 tipo: teoria
 titulo: ¿Qué es Python?
 minutos: 5
+opcional: false                # opcional; también existe en los pasos de teoría
 ---
 
 Python es un lenguaje…
@@ -826,6 +828,7 @@ titulo: Área de un rectángulo
 minutos: 10
 modo: salida                   # único valor en el formato 1 (D15)
 nivel: "🟢"                    # opcional: 🟢 básico · 🟡 intermedio · 🔴 reto
+opcional: false                # opcional: true = no bloquea ni cuenta para el avance
 intentos_para_solucion: 3      # opcional; si no, el valor del curso
 tiempo_limite_ms: 3000         # opcional
 pistas:
@@ -1001,7 +1004,7 @@ La Edge Function convierte la carpeta en un JSON normalizado y lo inserta con un
 
 ### 6.9 Primer curso entregado: "Python desde cero"
 
-El contenido ya está escrito y verificado. Se entrega al desarrollador **por correo, como la carpeta `contenido-python-desde-cero/`**, y no está en este repositorio: contiene las soluciones y los tests ocultos de los 54 ejercicios, y el repositorio es público. Es la **referencia de aceptación** de la plataforma: si la plataforma carga este paquete y se comporta como el prototipo, el formato está bien implementado.
+El contenido ya está escrito y verificado. Se entrega al desarrollador **por correo, como la carpeta `contenido-python-desde-cero/`**, y no está en este repositorio: contiene las soluciones y los tests ocultos de los 61 ejercicios, y el repositorio es público. Es la **referencia de aceptación** de la plataforma: si la plataforma carga este paquete y se comporta como el prototipo, el formato está bien implementado.
 
 | Carpeta | Qué es | Para qué sirve |
 |---------|--------|----------------|
@@ -1011,9 +1014,11 @@ El contenido ya está escrito y verificado. Se entrega al desarrollador **por co
 | `fuente/herramientas/` | `verificar_bloque.py`, `exportar_paquete.py`, `construir.py`, `plantilla.html` | Verificar, exportar y generar el prototipo (Python 3.10+; el bloque 9 necesita `numpy`) |
 | `ENTREGA.md` | Nota de entrega del autor del contenido | Ajustes de formato y comportamiento que replica el prototipo |
 
-**Qué contiene:** 9 bloques de 12 pasos = **108 pasos**: 54 de teoría y **54 ejercicios** (por bloque: 3 🟢, 2 🟡, 1 🔴). Duración estimada de unas 8 h (estimación, no medida con alumnos). Bloques 1 a 5 con tests por salida; bloques 6 a 9 con `llamada`; el bloque 9 requiere NumPy. Todo en español y con problemas abstractos.
+**Qué contiene:** 11 unidades y **119 pasos**: 58 de teoría y **61 ejercicios**. Los 9 bloques centrales tienen 12 pasos cada uno (por bloque: 3 🟢, 2 🟡, 1 🔴); el repaso inicial (unidad `00`, 6 pasos) y el repaso integrador (unidad `04b`, 5 pasos) son más cortos. Duración estimada de unas 8 h 25 min (estimación, no medida con alumnos), pensada en dos sesiones de 5 h. Las unidades `00` a `05` usan tests por salida con `preparacion`; las `06` a `09` usan `llamada`; la `09` requiere NumPy. Todo en español y con problemas abstractos.
 
-**Comprobado en esta revisión:** los 9 bloques pasan el verificador del autor ("Todo correcto."), no hay claves de paso duplicadas en el paquete y el `.zip` está íntegro (334 archivos). La entrega reporta 318 pruebas de soluciones que pasan; el desarrollador debe volver a correrlas con la versión de Pyodide que elija (§7.2).
+**El orden de las unidades lo da la lista `bloques` de `curso.yaml`**, no el prefijo del nombre. Una unidad se llama `04b`: el identificador de unidad es **texto, no un entero**.
+
+**Comprobado en esta revisión:** las 11 unidades pasan el verificador del autor ("Todo correcto."), no hay claves de paso duplicadas en el paquete (61 ejercicios y 61 archivos `tests.yaml`, 358 tests en total) y el `.zip` está íntegro (375 archivos). La entrega reporta 358 pruebas de soluciones que pasan; el desarrollador debe volver a correrlas con la versión de Pyodide que elija (§7.2).
 
 **Comportamiento de referencia del prototipo** (decidido por el dueño del curso):
 
@@ -1025,8 +1030,7 @@ El contenido ya está escrito y verificado. Se entrega al desarrollador **por co
 
 **Pendiente del lado del contenido** (no bloquea al desarrollador; el curso funciona sin esto):
 
-- Dos actividades integradoras que prevé el temario: repaso integrador al final de la sesión 1 (30 min) y ejercicio integrador al final de la sesión 2 (40 min). No están escritas.
-- Una hoja de repaso inicial de variables, `print`, tipos y operadores: los bloques siguientes dan por vistos `int()`, `str()`, `//`, `%` y f-strings.
+- El ejercicio integrador de la sesión 2 (40 min, al final de la unidad `09`), que prevé el temario. No está escrito. El repaso inicial y el repaso integrador de la sesión 1 **ya están**.
 - Imágenes: ninguna. Los diagramas de Venn de los bloques 1 y 5 son de texto.
 - El campo `area` de `curso.yaml` (`ciencia-de-datos`) es un valor provisional: debe coincidir con el slug real de `edu_areas`.
 
@@ -1069,7 +1073,7 @@ La lógica de evaluación (§6.5) se escribe **una sola vez, en Python puro**, e
 
 Así el navegador, el autor y el servidor evalúan exactamente igual.
 
-**Worker** `src/app/features/educacion/workers/evaluador.worker.js`: debe ser un archivo del mismo origen, porque la CSP no permite workers desde un CDN. Reutiliza la URL de Pyodide definida en `features/codigo/`. **Una sola versión de Pyodide en toda la sección:** el prototipo entregado usa la 0.26.4 y `features/codigo/` otra; hay que fijar una y volver a correr las 318 pruebas de las soluciones del curso con ella (§6.9) antes de publicar. NumPy se precarga con el `python.paquetes` del `curso.yaml`. Protocolo de mensajes:
+**Worker** `src/app/features/educacion/workers/evaluador.worker.js`: debe ser un archivo del mismo origen, porque la CSP no permite workers desde un CDN. Reutiliza la URL de Pyodide definida en `features/codigo/`. **Una sola versión de Pyodide en toda la sección:** el prototipo entregado usa la 0.26.4 y `features/codigo/` otra; hay que fijar una y volver a correr las 358 pruebas de las soluciones del curso con ella (§6.9) antes de publicar. NumPy se precarga con el `python.paquetes` del `curso.yaml`. Protocolo de mensajes:
 
 | Página → Worker | Worker → Página |
 |-----------------|-----------------|
@@ -1307,7 +1311,7 @@ La fase 5 (panel de grupo) debe estar lista antes de que la cohorte lleve una o 
 | Fase | Objetivo | Entregables | Listo cuando |
 |------|----------|-------------|--------------|
 | **0. Preparación** | Quitar bloqueos | Resolver el choque de la migración `0046`; reservar el rango de migraciones; elegir y fijar las librerías de Markdown y de `.zip` | Hay un número de migración libre y las librerías están fijadas |
-| **1. Fundaciones** | Modelo y contrato | Migraciones `edu_*` con RLS y funciones auxiliares; tests SQL de la RLS para cada rol; `evaluador.py`; validador local; fixtures del formato; **el curso "Python desde cero" ya entregado (§6.9) como fixture de aceptación**, más paquetes inválidos mínimos para probar cada error del validador | El validador acepta "Python desde cero" (las 318 pruebas de sus soluciones pasan con la versión de Pyodide elegida), rechaza cada fixture inválido con el error esperado, y los tests SQL prueban que el alumno no lee soluciones ni progreso ajeno |
+| **1. Fundaciones** | Modelo y contrato | Migraciones `edu_*` con RLS y funciones auxiliares; tests SQL de la RLS para cada rol; `evaluador.py`; validador local; fixtures del formato; **el curso "Python desde cero" ya entregado (§6.9) como fixture de aceptación**, más paquetes inválidos mínimos para probar cada error del validador | El validador acepta "Python desde cero" (las 358 pruebas de sus soluciones pasan con la versión de Pyodide elegida), rechaza cada fixture inválido con el error esperado, y los tests SQL prueban que el alumno no lee soluciones ni progreso ajeno |
 | **2. Carga y vista previa** | El admin publica | Buckets `edu-paquetes` y `edu-contenido`; Edge Function `edu-cargar-curso`; RPC de inserción y publicación; pantallas de cursos admin, curso admin, cargar versión y vista previa; Worker evaluador (necesario para verificar soluciones) | El admin sube el `.zip` de ejemplo, ve el reporte y la comparación, verifica las soluciones en el navegador y publica |
 | **3. Acceso** | Entrar a un curso | Grupos (incluido el abierto), códigos, canje con límite de intentos, asignación manual, docentes, bajas y movimientos; pantallas de grupos, grupo y canjear; catálogo, ficha y mis cursos | Los tres caminos de inscripción producen la misma fila; los casos de §5.1 devuelven su `motivo`; el flujo de canje sobrevive al registro con confirmación por email |
 | **4. Recorrido del alumno** | Aprender | Reproductor de una sola página (mapa, teoría, ejercicio); Ejecutar, Enviar, pistas, solución; borradores en `localStorage`; reglas de desbloqueo con versiones; **latidos de tiempo activo** (§7.8), para medir desde el primer día | Un alumno completa un bloque de "Python desde cero" y el reproductor se comporta como el prototipo en los modos `progresivo` y `libre`; un ciclo infinito se corta sin congelar la página; publicar una versión con un paso insertado conserva el progreso y no bloquea lo ya desbloqueado; el tiempo activo no cuenta una pestaña inactiva |
