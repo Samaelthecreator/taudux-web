@@ -55,8 +55,13 @@
     return h("pre", { className: "edu-vista__codigo" }, h("code", {}, texto));
   }
 
-  function plegable(titulo, ...contenido) {
-    return h("details", {}, h("summary", {}, titulo), ...contenido);
+  /** Título con `código` en línea, armado con nodos de texto. */
+  function titulo(texto) {
+    return N.partesDeTitulo(texto).map((parte) => (parte.codigo ? h("code", {}, parte.texto) : parte.texto));
+  }
+
+  function plegable(resumen, ...contenido) {
+    return h("details", {}, h("summary", {}, resumen), ...contenido);
   }
 
   function etiquetasDe(paso) {
@@ -85,7 +90,7 @@
         paso.solucion.explicacion_md ? markdown(paso.solucion.explicacion_md) : null));
     }
     return h("article", { className: "edu-vista__paso" },
-      h("h3", { className: "edu-vista__paso-titulo" }, `${numero}. ${paso.titulo}`),
+      h("h3", { className: "edu-vista__paso-titulo" }, `${numero}. `, titulo(paso.titulo)),
       etiquetasDe(paso),
       markdown(paso.contenido_md),
       extras);
@@ -117,7 +122,7 @@
     let numero = 0;
     for (const bloque of paquete.bloques) {
       contenido.push(h("section", { className: "edu-vista__bloque" },
-        h("h2", { className: "courses__subtitle" }, `${bloque.orden}. ${bloque.titulo}`),
+        h("h2", { className: "courses__subtitle" }, `${bloque.orden}. `, titulo(bloque.titulo)),
         bloque.descripcion ? h("p", { className: "edu-admin__meta" }, bloque.descripcion) : null,
         bloque.pasos.map((paso) => pintarPaso(paso, ++numero))));
     }

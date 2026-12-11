@@ -65,6 +65,11 @@
     line-height: 1.6;
   }
 
+  /* Nota que sigue a una tabla: separada de su última fila. */
+  .edu-admin__lista + .edu-admin__nota {
+    margin-block-start: 0.9rem;
+  }
+
   .edu-admin__error {
     color: var(--color-error-text, var(--color-error));
   }
@@ -148,15 +153,19 @@
   }
 
   /* Acciones de una fila: hijos block dentro del td (el td no cambia de display). */
+  /* Sin salto de línea: en celular los botones apilados estiraban cada fila
+     a ~270 px. La tabla ya scrollea dentro de .edu-admin__lista. */
   .edu-admin__fila-acciones {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.4rem;
   }
 
   .edu-admin__fila-acciones .button {
     padding: 0.35rem 0.8rem;
     font-size: 0.8rem;
+    white-space: nowrap;
+    text-decoration: none;
   }
 
   /* --- Detalle del curso ---------------------------------------------------- */

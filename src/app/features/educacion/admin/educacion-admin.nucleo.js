@@ -152,6 +152,25 @@
     borrador: "Borrador", beta: "Beta", publicado: "Publicado", archivado: "Archivado",
   });
 
+  /**
+   * Títulos de bloques y pasos: texto plano con `código` en línea, como en
+   * el paquete. Devuelve partes para pintarlas con nodos (nunca innerHTML).
+   * Una comilla sin pareja queda como texto.
+   */
+  function partesDeTitulo(titulo) {
+    const partes = [];
+    const texto = String(titulo ?? "");
+    const patron = /`([^`]+)`/g;
+    let desde = 0;
+    for (const m of texto.matchAll(patron)) {
+      if (m.index > desde) partes.push({ codigo: false, texto: texto.slice(desde, m.index) });
+      partes.push({ codigo: true, texto: m[1] });
+      desde = m.index + m[0].length;
+    }
+    if (desde < texto.length) partes.push({ codigo: false, texto: texto.slice(desde) });
+    return partes;
+  }
+
   function textoEstadoCurso(estado) {
     return ESTADOS_CURSO[estado] || estado;
   }
@@ -225,6 +244,7 @@
     aplicarCallouts,
     resolverImagenes,
     htmlSeguro,
+    partesDeTitulo,
     textoEstadoCurso,
     textoVisibilidad,
     textoEstadoVersion,

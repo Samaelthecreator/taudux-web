@@ -210,3 +210,18 @@ test("resumenVerificacion cuenta tests y errores como la maqueta", () => {
     "1 problema en 1 paso. Corrígelos en el paquete y carga una versión nueva.",
   );
 });
+
+test("titles split inline code into text and code parts, without HTML", () => {
+  assert.deepEqual(N.partesDeTitulo("Variables, tipos y `print`"), [
+    { codigo: false, texto: "Variables, tipos y " },
+    { codigo: true, texto: "print" },
+  ]);
+  assert.deepEqual(N.partesDeTitulo("`a` y `<b>`"), [
+    { codigo: true, texto: "a" },
+    { codigo: false, texto: " y " },
+    { codigo: true, texto: "<b>" },
+  ]);
+  // Sin pareja: la comilla queda como texto.
+  assert.deepEqual(N.partesDeTitulo("Sin `cierre"), [{ codigo: false, texto: "Sin `cierre" }]);
+  assert.deepEqual(N.partesDeTitulo(""), []);
+});
