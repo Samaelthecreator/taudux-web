@@ -1,0 +1,205 @@
+{
+  "formato": 1,
+  "curso": {
+    "slug": "curso-de-prueba",
+    "titulo": "Curso de prueba",
+    "descripcion": "Un curso mínimo e inventado para fijar el formato del paquete normalizado.",
+    "version": "1.0.0",
+    "notas_cambios": "Primera versión.",
+    "duracion_horas": 1,
+    "nivel": "principiante",
+    "area": "ciencia-de-datos",
+    "portada": "portada.png",
+    "runtime": "python",
+    "python": {
+      "paquetes": [
+        "numpy"
+      ]
+    },
+    "predeterminados": {
+      "intentos_para_solucion": 3,
+      "tiempo_limite_ms": 5000
+    }
+  },
+  "bloques": [
+    {
+      "clave": "introduccion",
+      "orden": 1,
+      "titulo": "Introducción",
+      "descripcion": "Variables y operaciones.",
+      "pasos": [
+        {
+          "clave": "variables",
+          "orden": 1,
+          "tipo": "teoria",
+          "runtime": "python",
+          "titulo": "Variables",
+          "minutos": 5,
+          "opcional": false,
+          "contenido_md": "Una **variable** guarda un valor. $x = 2$ es una asignación.\n\n> [!info] Nombres\n> Los nombres distinguen mayúsculas y minúsculas.\n\n![Diagrama](imagenes/diagrama.png)\n\n```python ejecutable\nx = 2\nprint(x * 3)\n```\n\n```text salida\n6\n```\n\n### Ejemplo 1 · Sumar\n\nSumar dos variables.\n\n```python ejecutable\na = 1\nb = 2\nprint(a + b)\n```\n\n```text salida\n3\n```\n\nLa suma se guarda y se muestra.\n\n### Ejemplo 2 · Restar\n\nRestar dos variables.\n\n```python ejecutable\nprint(5 - 2)\n```\n\n```text salida\n3\n```\n\nFunciona igual que la suma.\n\n### Ejemplo 3 · Texto\n\nUnir dos textos.\n\n```python ejecutable\nprint(\"ho\" + \"la\")\n```\n\n```text salida\nhola\n```\n\nEl `+` también une textos.",
+          "intentos_para_solucion": 3,
+          "tiempo_limite_ms": 5000,
+          "codigo_inicial": null,
+          "modo_test": null,
+          "nivel": null,
+          "stdin_permitido": false,
+          "pistas": [],
+          "solucion": null,
+          "tests": []
+        },
+        {
+          "clave": "suma-de-variables",
+          "orden": 2,
+          "tipo": "ejercicio",
+          "runtime": "python",
+          "titulo": "Suma de variables",
+          "minutos": 5,
+          "opcional": false,
+          "contenido_md": "Muestra la suma de `a` y `b`.\n\n```text\n7\n```",
+          "intentos_para_solucion": 3,
+          "tiempo_limite_ms": 5000,
+          "codigo_inicial": "# Muestra la suma de a y b\n",
+          "modo_test": "salida",
+          "nivel": "basico",
+          "stdin_permitido": false,
+          "pistas": [
+            "Usa el operador `+`.",
+            "Muestra el resultado con `print`."
+          ],
+          "solucion": {
+            "codigo": "print(a + b)\n",
+            "explicacion_md": "Se suman las dos variables y se muestra el resultado."
+          },
+          "tests": [
+            {
+              "orden": 1,
+              "nombre": "test 1",
+              "visible": true,
+              "definicion": {
+                "salida": "7",
+                "comparar": "normalizada",
+                "preparacion": "a = 3\nb = 4"
+              }
+            },
+            {
+              "orden": 2,
+              "nombre": "test 2",
+              "visible": false,
+              "definicion": {
+                "salida": "0",
+                "comparar": "normalizada",
+                "preparacion": "a = -1\nb = 1"
+              }
+            }
+          ]
+        },
+        {
+          "clave": "resumen-introduccion",
+          "orden": 3,
+          "tipo": "teoria",
+          "runtime": "python",
+          "titulo": "Resumen",
+          "minutos": 2,
+          "opcional": false,
+          "contenido_md": "| Concepto | Qué recordar |\n|---|---|\n| Variable | Guarda un valor |",
+          "intentos_para_solucion": 3,
+          "tiempo_limite_ms": 5000,
+          "codigo_inicial": null,
+          "modo_test": null,
+          "nivel": null,
+          "stdin_permitido": false,
+          "pistas": [],
+          "solucion": null,
+          "tests": []
+        }
+      ]
+    },
+    {
+      "clave": "funciones",
+      "orden": 2,
+      "titulo": "Funciones",
+      "descripcion": null,
+      "pasos": [
+        {
+          "clave": "saludo",
+          "orden": 1,
+          "tipo": "ejercicio",
+          "runtime": "python",
+          "titulo": "`saludo(nombre)`",
+          "minutos": 10,
+          "opcional": true,
+          "contenido_md": "Escribe `saludo(nombre)`, que devuelve `\"Hola, <nombre>\"`.",
+          "intentos_para_solucion": 2,
+          "tiempo_limite_ms": 3000,
+          "codigo_inicial": "def saludo(nombre):\n    pass\n",
+          "modo_test": "salida",
+          "nivel": "intermedio",
+          "stdin_permitido": true,
+          "pistas": [
+            "Devuelve el texto con `return`."
+          ],
+          "solucion": {
+            "codigo": "def saludo(nombre):\n    return \"Hola, \" + nombre\n",
+            "explicacion_md": null
+          },
+          "tests": [
+            {
+              "orden": 1,
+              "nombre": "visible",
+              "visible": true,
+              "definicion": {
+                "salida": "Hola, Ana",
+                "comparar": "normalizada",
+                "llamada": "print(saludo('Ana'))"
+              }
+            },
+            {
+              "orden": 2,
+              "nombre": "con entrada",
+              "visible": false,
+              "definicion": {
+                "salida": "Hola, Luis",
+                "comparar": "normalizada",
+                "llamada": "print(saludo(input()))",
+                "stdin": "Luis\n"
+              }
+            },
+            {
+              "orden": 3,
+              "nombre": "exacta",
+              "visible": false,
+              "definicion": {
+                "salida": "Hola, Eva",
+                "comparar": "exacta",
+                "llamada": "print(saludo('Eva'), end='')"
+              }
+            }
+          ]
+        },
+        {
+          "clave": "resumen-funciones",
+          "orden": 2,
+          "tipo": "teoria",
+          "runtime": "python",
+          "titulo": "Resumen de funciones",
+          "minutos": null,
+          "opcional": false,
+          "contenido_md": "Una función se define con `def`.",
+          "intentos_para_solucion": 3,
+          "tiempo_limite_ms": 5000,
+          "codigo_inicial": null,
+          "modo_test": null,
+          "nivel": null,
+          "stdin_permitido": false,
+          "pistas": [],
+          "solucion": null,
+          "tests": []
+        }
+      ]
+    }
+  ],
+  "imagenes": {
+    "imagenes/diagrama.png": "sha256/fcb09310fd611849858d7876cb81b1df51857563331922b6a3b83aa9e4831b90.png",
+    "portada.png": "sha256/eb92da2771cb535bcc976143af0209b89dc123cb071f3455c6c5ac2794f66602.png"
+  }
+}

@@ -1,0 +1,2 @@
+def saludo(nombre):
+    pass

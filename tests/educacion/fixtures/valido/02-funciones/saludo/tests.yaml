@@ -1,0 +1,15 @@
+- nombre: "visible"
+  visible: true
+  llamada: "print(saludo('Ana'))"
+  salida: "Hola, Ana"
+- nombre: "con entrada"
+  visible: false
+  llamada: "print(saludo(input()))"
+  stdin: |
+    Luis
+  salida: "Hola, Luis"
+- nombre: "exacta"
+  visible: false
+  llamada: "print(saludo('Eva'), end='')"
+  salida: "Hola, Eva"
+  comparar: exacta

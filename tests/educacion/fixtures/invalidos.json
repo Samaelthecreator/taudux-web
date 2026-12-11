@@ -1,0 +1,149 @@
+{
+  "descripcion": "Cada caso parte de una copia de fixtures/valido/ y le aplica `cambios`, por ruta: un texto reemplaza el archivo; null lo borra; {\"reemplazar\": [viejo, nuevo]} cambia un texto que aparece exactamente una vez; {\"bytes\": n} escribe n bytes en cero. El validador local (tools/educacion/validar_curso.py) y la Edge Function de carga deben reportar exactamente esos códigos de error y de advertencia.",
+  "casos": [
+    {
+      "nombre": "formato desconocido",
+      "cambios": { "curso.yaml": { "reemplazar": ["formato: 1", "formato: 2"] } },
+      "errores": ["formato_desconocido"],
+      "advertencias": []
+    },
+    {
+      "nombre": "YAML inválido",
+      "cambios": { "curso.yaml": { "reemplazar": ["titulo: Curso de prueba", "titulo: [Curso de prueba"] } },
+      "errores": ["yaml_invalido"],
+      "advertencias": []
+    },
+    {
+      "nombre": "falta un campo obligatorio del curso",
+      "cambios": { "curso.yaml": { "reemplazar": ["titulo: Curso de prueba\n", ""] } },
+      "errores": ["campo_obligatorio"],
+      "advertencias": []
+    },
+    {
+      "nombre": "slug con mayúsculas y espacios",
+      "cambios": { "curso.yaml": { "reemplazar": ["slug: curso-de-prueba", "slug: Curso De Prueba"] } },
+      "errores": ["slug_invalido"],
+      "advertencias": []
+    },
+    {
+      "nombre": "clave de paso con formato inválido",
+      "cambios": { "01-introduccion/variables.md": { "reemplazar": ["clave: variables", "clave: Variables_1"] } },
+      "errores": ["clave_invalida"],
+      "advertencias": []
+    },
+    {
+      "nombre": "clave de paso repetida en el curso",
+      "cambios": { "02-funciones/saludo/ejercicio.md": { "reemplazar": ["clave: saludo", "clave: variables"] } },
+      "errores": ["clave_duplicada"],
+      "advertencias": []
+    },
+    {
+      "nombre": "bloque listado que no existe",
+      "cambios": { "curso.yaml": { "reemplazar": ["  - 02-funciones", "  - 02-funciones\n  - 03-no-existe"] } },
+      "errores": ["bloque_inexistente"],
+      "advertencias": []
+    },
+    {
+      "nombre": "paso listado que no existe",
+      "cambios": { "02-funciones/bloque.yaml": { "reemplazar": ["  - saludo\n", "  - saludo\n  - falta.md\n"] } },
+      "errores": ["paso_inexistente"],
+      "advertencias": []
+    },
+    {
+      "nombre": "ejercicio sin solucion.py",
+      "cambios": { "02-funciones/saludo/solucion.py": null },
+      "errores": ["archivo_faltante"],
+      "advertencias": []
+    },
+    {
+      "nombre": "un .md que dice ser ejercicio",
+      "cambios": { "01-introduccion/variables.md": { "reemplazar": ["tipo: teoria", "tipo: ejercicio"] } },
+      "errores": ["tipo_invalido"],
+      "advertencias": []
+    },
+    {
+      "nombre": "nivel desconocido",
+      "cambios": { "02-funciones/saludo/ejercicio.md": { "reemplazar": ["nivel: \"🟡\"", "nivel: \"⚪\""] } },
+      "errores": ["valor_invalido"],
+      "advertencias": []
+    },
+    {
+      "nombre": "salida de un test sin comillas (número)",
+      "cambios": { "02-funciones/saludo/tests.yaml": { "reemplazar": ["  salida: \"Hola, Ana\"", "  salida: 15"] } },
+      "errores": ["test_invalido"],
+      "advertencias": []
+    },
+    {
+      "nombre": "ejercicio sin tests",
+      "cambios": { "01-introduccion/suma-de-variables/tests.yaml": "[]\n" },
+      "errores": ["sin_tests"],
+      "advertencias": []
+    },
+    {
+      "nombre": "todos los tests visibles",
+      "cambios": { "01-introduccion/suma-de-variables/tests.yaml": { "reemplazar": ["visible: false", "visible: true"] } },
+      "errores": ["tests_visibilidad"],
+      "advertencias": []
+    },
+    {
+      "nombre": "la solución no pasa sus tests",
+      "cambios": { "01-introduccion/suma-de-variables/solucion.py": "print(a - b)\n" },
+      "errores": ["solucion_falla"],
+      "advertencias": []
+    },
+    {
+      "nombre": "la solución pasa del tiempo límite",
+      "cambios": { "02-funciones/saludo/solucion.py": "import time\n\n\ndef saludo(nombre):\n    time.sleep(1.2)\n    return \"Hola, \" + nombre\n" },
+      "errores": ["tiempo_excedido"],
+      "advertencias": []
+    },
+    {
+      "nombre": "el código inicial ya aprueba",
+      "cambios": { "01-introduccion/suma-de-variables/inicial.py": "print(a + b)\n" },
+      "errores": ["inicial_aprueba"],
+      "advertencias": []
+    },
+    {
+      "nombre": "imagen referenciada que no existe",
+      "cambios": { "01-introduccion/variables.md": { "reemplazar": ["imagenes/diagrama.png", "imagenes/no-existe.png"] } },
+      "errores": ["imagen_inexistente"],
+      "advertencias": []
+    },
+    {
+      "nombre": "imagen de más de 2 MB",
+      "cambios": { "imagenes/diagrama.png": { "bytes": 2097153 } },
+      "errores": ["imagen_grande"],
+      "advertencias": []
+    },
+    {
+      "nombre": "ejemplo ejecutable sin bloque de salida",
+      "cambios": { "01-introduccion/variables.md": { "reemplazar": ["```text salida\nhola\n```", "```text\nhola\n```"] } },
+      "errores": ["ejecutable_sin_salida"],
+      "advertencias": []
+    },
+    {
+      "nombre": "ejemplo ejecutable con salida declarada distinta",
+      "cambios": { "01-introduccion/variables.md": { "reemplazar": ["```text salida\n6\n```", "```text salida\n7\n```"] } },
+      "errores": ["ejecutable_salida_distinta"],
+      "advertencias": []
+    },
+    {
+      "nombre": "archivo sin listar en ningún bloque",
+      "cambios": { "01-introduccion/borrador.md": "Notas sueltas.\n" },
+      "errores": [],
+      "advertencias": ["archivo_sin_listar"]
+    },
+    {
+      "nombre": "dos pasos de teoría seguidos",
+      "cambios": { "01-introduccion/bloque.yaml": { "reemplazar": ["  - suma-de-variables\n  - resumen-introduccion.md\n", "  - resumen-introduccion.md\n  - suma-de-variables\n"] } },
+      "errores": [],
+      "advertencias": ["teoria_seguida", "teoria_sin_ejemplos"]
+    },
+    {
+      "nombre": "tema de teoría sin sus tres ejemplos",
+      "cambios": { "01-introduccion/variables.md": { "reemplazar": ["### Ejemplo 3 · Texto", "### Ejemplo 4 · Texto"] } },
+      "errores": [],
+      "advertencias": ["teoria_sin_ejemplos"]
+    }
+  ]
+}
