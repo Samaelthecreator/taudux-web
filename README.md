@@ -11,4 +11,10 @@ node --test "tests/*.test.js"
 
 El glob **entre comillas** importa: `node --test tests/` falla en Git Bash. Y
 hay que correrlo desde la raíz, porque varios tests leen rutas relativas.
+
+El evaluador y el validador de cursos de educación (Python 3.11+ con `pyyaml`):
+
+```bash
+py -3.12 -m unittest discover -s tests/educacion -v
+```
 **Nada corre en CI**: si algo se rompe, sólo lo detecta quien lo ejecute a mano.

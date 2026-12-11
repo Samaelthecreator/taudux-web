@@ -1,0 +1,7 @@
+clave: introduccion
+titulo: Introducción
+descripcion: Variables y operaciones.
+pasos:
+  - variables.md
+  - suma-de-variables
+  - resumen-introduccion.md

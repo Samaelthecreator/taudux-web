@@ -1,0 +1,21 @@
+formato: 1
+slug: curso-de-prueba
+titulo: Curso de prueba
+descripcion: >
+  Un curso mínimo e inventado para fijar el formato
+  del paquete normalizado.
+version: 1.0.0
+notas_cambios: Primera versión.
+duracion_horas: 1
+nivel: principiante
+area: ciencia-de-datos
+portada: portada.png
+runtime: python
+python:
+  paquetes: [numpy]
+predeterminados:
+  intentos_para_solucion: 3
+  tiempo_limite_ms: 5000
+bloques:
+  - 01-introduccion
+  - 02-funciones

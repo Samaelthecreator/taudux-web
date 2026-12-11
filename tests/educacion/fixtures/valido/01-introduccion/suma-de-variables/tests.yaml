@@ -1,0 +1,12 @@
+- nombre: "test 1"
+  visible: true
+  preparacion: |-
+    a = 3
+    b = 4
+  salida: "7"
+- nombre: "test 2"
+  visible: false
+  preparacion: |-
+    a = -1
+    b = 1
+  salida: "0"
