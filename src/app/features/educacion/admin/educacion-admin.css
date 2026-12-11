@@ -1,0 +1,414 @@
+/* Pantallas de admin de Educación (F2.5): cursos, curso, cargar versión y
+ * vista previa. El menú, el encabezado y el estilo plano son compartidos y
+ * viven en admin-nav.css; acá solo lo propio. */
+@layer features {
+  .edu-admin {
+    padding-block: var(--espacio-bajo-navbar) 4rem;
+    padding-inline: 2rem;
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+
+  @media (max-width: 760px) {
+    .edu-admin {
+      padding-inline: 1rem;
+    }
+  }
+
+  /* `display: grid` / `flex` de abajo le ganan al `[hidden]` del navegador. */
+  .edu-admin [hidden] {
+    display: none;
+  }
+
+  .edu-admin .courses__subtitle {
+    margin-block-end: 1rem;
+    font-size: 1.2rem;
+    color: var(--color-text);
+  }
+
+  /* Los .button del sitio no tienen estado deshabilitado propio. */
+  /* Un enlace con aspecto de botón no lleva el subrayado del enlace
+     (.button no lo quita; se acota a esta sección). */
+  .edu-admin a.button {
+    text-decoration: none;
+  }
+
+  .edu-admin .button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .edu-admin__migas {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+  }
+
+  .edu-admin__migas a {
+    color: inherit;
+  }
+
+  .edu-admin__meta {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .edu-admin__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .edu-admin__nota,
+  .edu-admin__vacio {
+    max-inline-size: var(--ancho-lectura);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  /* Nota que sigue a una tabla: separada de su última fila. */
+  .edu-admin__lista + .edu-admin__nota {
+    margin-block-start: 0.9rem;
+  }
+
+  .edu-admin__error {
+    color: var(--color-error-text, var(--color-error));
+  }
+
+  /* --- Tablas: lo ancho scrollea en su caja, nunca la página ---------------- */
+
+  .edu-admin__lista {
+    overflow-x: auto;
+  }
+
+  .edu-admin__tabla {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  .edu-admin__tabla th,
+  .edu-admin__tabla td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .edu-admin__tabla thead th {
+    border-bottom: var(--border-subtle);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .edu-admin__tabla tbody tr:not(:last-child) > * {
+    border-bottom: var(--border-subtle);
+  }
+
+  /* Un solo eje por columna: cifras a la derecha, encabezado incluido. */
+  .edu-admin__tabla .edu-admin__cifra {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edu-admin__tabla a {
+    color: var(--color-text);
+  }
+
+  .edu-admin__tabla td:first-child {
+    min-inline-size: 10rem;
+  }
+
+  .edu-admin__secundario {
+    display: block;
+    margin-block-start: 0.15rem;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  .edu-admin__etiqueta {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .edu-admin__etiqueta--ok {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    color: var(--color-accent);
+  }
+
+  .edu-admin__etiqueta--aviso {
+    border-color: color-mix(in srgb, var(--color-warning) 55%, transparent);
+    color: var(--color-warning);
+  }
+
+  .edu-admin__etiqueta--error {
+    border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+    color: var(--color-error-text, var(--color-error));
+  }
+
+  /* Acciones de una fila: hijos block dentro del td (el td no cambia de display). */
+  /* Sin salto de línea: en celular los botones apilados estiraban cada fila
+     a ~270 px. La tabla ya scrollea dentro de .edu-admin__lista. */
+  .edu-admin__fila-acciones {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+
+  .edu-admin__fila-acciones .button {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  /* --- Detalle del curso ---------------------------------------------------- */
+
+  .edu-admin__ajustes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.25rem 2rem;
+  }
+
+  .edu-admin__ajuste {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .edu-admin__ajuste-titulo {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .edu-admin__ajuste .field {
+    max-inline-size: 14rem;
+  }
+
+  /* --- Asistente de carga (maqueta 2) -------------------------------------- */
+
+  .edu-carga__pasos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-subtle);
+    font-size: 0.85rem;
+  }
+
+  .edu-carga__pasos li[aria-current="step"] {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .edu-carga__pasos li[data-hecho] {
+    color: var(--color-text-muted);
+  }
+
+  .edu-carga__pasos li[data-hecho]::after {
+    content: " ✓";
+  }
+
+  .edu-carga__seccion {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .edu-carga__soltar {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: center;
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-field);
+    text-align: center;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .edu-carga__soltar[data-encima],
+  .edu-carga__soltar:focus-within {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  /* El input real queda accesible pero invisible: la caja entera es la zona. */
+  .edu-carga__archivo {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+  }
+
+  .edu-carga__reporte {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .edu-carga__reporte li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .edu-carga__reporte code {
+    overflow-wrap: anywhere;
+  }
+
+  .edu-carga__mensaje {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .edu-carga__cifras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 0;
+  }
+
+  .edu-carga__cifras div {
+    display: grid;
+  }
+
+  .edu-carga__cifras dt {
+    order: 2;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .edu-carga__cifras dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+  }
+
+  .edu-carga__progreso {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    accent-color: var(--color-accent);
+  }
+
+  /* --- Vista previa --------------------------------------------------------- */
+
+  /* `minmax(0, 1fr)`: sin un mínimo de cero, un <pre> largo estira la
+     columna y empuja la página de lado en vez de scrollear en su caja. */
+  .edu-vista__bloque {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: var(--border-subtle);
+  }
+
+  .edu-vista__paso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: var(--border-subtle);
+    border-radius: var(--radius-field);
+  }
+
+  .edu-vista__paso-titulo {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .edu-vista__paso details {
+    border-top: var(--border-subtle);
+    padding-block-start: 0.6rem;
+  }
+
+  .edu-vista__paso summary {
+    cursor: pointer;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .edu-vista__portada {
+    display: block;
+    max-inline-size: min(100%, 24rem);
+    border-radius: var(--radius-field);
+  }
+
+  /* Markdown del paquete, ya sanitizado. */
+  .edu-md {
+    min-inline-size: 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .edu-md > :first-child {
+    margin-block-start: 0;
+  }
+
+  .edu-md img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  .edu-md pre,
+  .edu-vista__codigo {
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-field);
+    background: rgba(0, 0, 0, 0.35);
+    font-size: 0.85rem;
+    overflow-wrap: normal;
+  }
+
+  /* Tablas y fórmulas en bloque scrollean dentro de su caja. */
+  .edu-md table,
+  .edu-md .katex-display {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .edu-callout {
+    margin-inline: 0;
+    padding: 0.6rem 1rem;
+    border-inline-start: 3px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  }
+
+  .edu-callout--warning,
+  .edu-callout--aviso,
+  .edu-callout--cuidado {
+    border-inline-start-color: var(--color-warning);
+    background: color-mix(in srgb, var(--color-warning) 7%, transparent);
+  }
+
+  .edu-callout--error {
+    border-inline-start-color: var(--color-error);
+    background: color-mix(in srgb, var(--color-error) 7%, transparent);
+  }
+
+  .edu-callout__titulo {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+  }
+}

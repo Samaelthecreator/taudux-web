@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fuera de buscadores: administración de los cursos autoprogresivos. -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/assets/images/1.png">
+  <title>Cursos autoprogresivos | Taudux</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/app/shared/floating-menu/floating-menu.css">
+  <link rel="stylesheet" href="/app/shared/navbar/navbar.css">
+  <link rel="stylesheet" href="/app/shared/button/button.css">
+  <link rel="stylesheet" href="/app/shared/panel/panel.css">
+  <link rel="stylesheet" href="/app/shared/field/field.css">
+  <link rel="stylesheet" href="/app/shared/toast/toast.css">
+  <link rel="stylesheet" href="/app/shared/confirm-dialog/confirm-dialog.css">
+  <!-- El arranque de administración (#adminStartup) reusa el markup de las
+       pantallas de cursos, y sus estilos viven acá: mismo criterio que las
+       demás páginas de Administración. -->
+  <link rel="stylesheet" href="/app/features/courses/gestionar-cursos.css">
+  <link rel="stylesheet" href="/app/shared/admin-nav/admin-nav.css">
+  <link rel="stylesheet" href="/app/features/educacion/admin/educacion-admin.css">
+  <script defer src="/app/core/analytics/ga4.js"></script>
+</head>
+
+<body>
+  <!-- Estrellas de fondo: qr.fondo.js las carga en este div (admin-nav.css lo
+       posiciona). -->
+  <div id="particles-fondo" aria-hidden="true"></div>
+
+  <nav class="navbar" id="adminNavbar" aria-label="Navegación principal" hidden>
+    <a href="/" class="navbar__brand">
+      <img src="/assets/images/logo-horizontal2.png" alt="Taudux logo" class="navbar__logo">
+    </a>
+    <div class="navbar__links navbar__links--visible navbar__links--simple">
+      <a href="#" id="accessBtn" class="navbar__link button button--access">Salir</a>
+    </div>
+  </nav>
+
+  <main class="edu-admin">
+    <div class="u-contenedor">
+      <!-- Arranque compartido: exige sesión, exige rol admin, y sólo entonces
+           revela #adminContent. El gate real es la RLS de las tablas edu_*
+           (0055) y el es_admin() de las RPC de 0056; esto es la puerta de UX. -->
+      <section class="courses__startup-status panel panel--spacious" id="adminStartup" role="status"
+        aria-live="polite" aria-busy="true" tabindex="-1">
+        <div class="courses__startup-loader" id="adminStartupLoader" aria-hidden="true"></div>
+        <p class="courses__startup-announcement" id="adminStartupLoadingMessage">
+          Cargando los cursos.
+        </p>
+        <div class="courses__startup-error" id="adminStartupError" hidden>
+          <h2 class="courses__subtitle" id="adminStartupTitle">
+            No se pudo abrir la lista de cursos
+          </h2>
+          <p class="courses__startup-message" id="adminStartupMessage"></p>
+          <div class="courses__startup-actions">
+            <button class="button button--outline" type="button" id="adminStartupRetry" hidden>Reintentar</button>
+            <a class="button button--outline" href="/">Volver al inicio</a>
+          </div>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="edu-admin__nota panel">Necesitas habilitar JavaScript para administrar los cursos.</p>
+      </noscript>
+
+      <div class="admin-layout" id="adminContent" hidden>
+        <!-- Menú de la sección Administración: el mismo en todas las páginas
+             de admin, con aria-current en la propia. Lo fija
+             tests/admin-nav.test.js. -->
+        <nav class="admin-nav" aria-label="Secciones de administración">
+          <p class="admin-nav__titulo" aria-hidden="true">Administración</p>
+          <a class="admin-nav__link" href="/app/features/admin/usuarios.html">Usuarios</a>
+          <a class="admin-nav__link" href="/app/features/transactions/admin.html">Extractor</a>
+          <a class="admin-nav__link" href="/app/features/qr/admin.html">QR</a>
+          <a class="admin-nav__link" href="/app/features/educacion/admin/cursos.html" aria-current="page">Educación</a>
+        </nav>
+
+        <div class="admin-layout__contenido">
+          <header class="admin-cabecera">
+            <h1 class="admin-cabecera__titulo">Cursos autoprogresivos</h1>
+            <p class="admin-cabecera__intro">
+              Rutas de pasos con teoría y ejercicios de Python que se evalúan en el
+              navegador. Cada curso se carga desde un .zip y cada carga es una versión
+              nueva: nada cambia para los alumnos hasta que la publicas.
+            </p>
+            <div class="edu-admin__acciones">
+              <a class="button button--glow" href="/app/features/educacion/admin/cargar.html">Cargar curso nuevo</a>
+            </div>
+          </header>
+
+          <section class="panel" aria-labelledby="eduCursosTitulo">
+            <h2 class="courses__subtitle" id="eduCursosTitulo">Cursos</h2>
+            <div class="edu-admin__lista" id="eduCursosLista" aria-live="polite">
+              <p class="edu-admin__vacio">Cargando…</p>
+            </div>
+            <p class="edu-admin__nota">
+              «Privado»: solo entra quien tiene un código o fue asignado. «Público»:
+              aparece en el catálogo (lanzamiento abierto, no piloto).
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/core/supabase/supabase-client.js"></script>
+  <script src="/app/core/auth/auth.service.js"></script>
+  <script src="/app/core/telemetry/operaciones.js"></script>
+  <script src="/app/shared/navbar/navbar.js"></script>
+  <script src="/app/shared/toast/toast.js"></script>
+  <script src="/app/shared/confirm-dialog/confirm-dialog.js"></script>
+  <script src="/app/features/courses/admin-startup.js"></script>
+  <script src="/app/features/educacion/admin/educacion-admin.nucleo.js"></script>
+  <script src="/app/features/educacion/admin/educacion-admin.service.js"></script>
+  <script src="/app/features/educacion/admin/educacion-admin.ui.js"></script>
+  <script src="/app/features/educacion/admin/cursos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles-engine@2/tsparticles.engine.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+  <script src="/app/features/qr/qr.fondo.js"></script>
+</body>
+
+</html>

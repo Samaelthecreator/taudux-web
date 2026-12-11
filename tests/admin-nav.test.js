@@ -8,7 +8,8 @@ const read = (relativo) => fs.readFileSync(path.join(ROOT, relativo), "utf8");
 
 /*
   La sección Administración (2026-10-01): un menú a la izquierda con
-  Usuarios, Extractor y QR, y el panel elegido a la derecha. Son tres páginas que
+  Usuarios, Extractor y QR, y el panel elegido a la derecha. Desde F2.5 de
+  Educación (2026-12-11) se suma «Educación», con sus cuatro páginas: todas
   repiten el mismo menú, así que lo que se fija acá es que no diverjan: los
   mismos enlaces, en el mismo orden, y cada página marcando la suya.
 */
@@ -16,11 +17,16 @@ const PAGINAS = [
   { archivo: "src/app/features/admin/usuarios.html", actual: "Usuarios" },
   { archivo: "src/app/features/transactions/admin.html", actual: "Extractor" },
   { archivo: "src/app/features/qr/admin.html", actual: "QR" },
+  { archivo: "src/app/features/educacion/admin/cursos.html", actual: "Educación" },
+  { archivo: "src/app/features/educacion/admin/curso.html", actual: "Educación" },
+  { archivo: "src/app/features/educacion/admin/cargar.html", actual: "Educación" },
+  { archivo: "src/app/features/educacion/admin/vista-previa.html", actual: "Educación" },
 ];
 const ENLACES = [
   ["Usuarios", "/app/features/admin/usuarios.html"],
   ["Extractor", "/app/features/transactions/admin.html"],
   ["QR", "/app/features/qr/admin.html"],
+  ["Educación", "/app/features/educacion/admin/cursos.html"],
 ];
 
 const sinComentarios = (html) => html.replace(/<!--[\s\S]*?-->/g, "");
@@ -50,7 +56,7 @@ for (const { archivo, actual } of PAGINAS) {
   });
 }
 
-test("the three admin pages share one header look, defined once in admin-nav.css", () => {
+test("the admin pages share one header look, defined once in admin-nav.css", () => {
   // Estas páginas no cargan cursos.css, donde se vestían las clases
   // `courses__*`: sin estas reglas el título salía con el estilo por defecto
   // del navegador. Viven en admin-nav.css, no copiadas por página.
@@ -63,7 +69,7 @@ test("the three admin pages share one header look, defined once in admin-nav.css
   assert.ok(!/\.courses__title\s*\{/.test(read("src/app/features/transactions/admin.css")),
     "el encabezado ya no se copia en admin.css");
   for (const { archivo } of PAGINAS.filter((p) => p.actual !== "QR")) {
-    assert.match(read(archivo), /<h1 class="admin-cabecera__titulo">/, archivo);
+    assert.match(read(archivo), /<h1 class="admin-cabecera__titulo"[ >]/, archivo);
   }
 });
 

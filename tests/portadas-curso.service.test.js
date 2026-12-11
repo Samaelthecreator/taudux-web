@@ -77,6 +77,8 @@ const EXCEPCIONES_DE_STORAGE_DIRECTO = new Set([
   "app/core/colaboradores/colaboradores.service.js",
   "app/core/colaboradores/ficha.service.js",
   "app/core/slides/slides.service.js",
+  // El .zip de un curso autoprogresivo va directo a edu-paquetes (§7.1, F2.5).
+  "app/features/educacion/admin/educacion-admin.service.js",
   "content/slides/_subida/subida.js",
 ]);
 const BROWSER_SOURCE = fs.readdirSync("src", { recursive: true })

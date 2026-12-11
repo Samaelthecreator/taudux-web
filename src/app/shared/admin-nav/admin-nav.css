@@ -1,9 +1,9 @@
 @layer components {
   /*
     La sección Administración: un menú a la izquierda con sus paneles
-    (Usuarios, Extractor, QR) y el panel elegido a la derecha. Lo comparten
-    admin/usuarios.html, transactions/admin.html y qr/admin.html
-    (2026-10-01).
+    (Usuarios, Extractor, QR, Educación) y el panel elegido a la derecha. Lo
+    comparten admin/usuarios.html, transactions/admin.html, qr/admin.html
+    (2026-10-01) y las páginas de educacion/admin/ (2026-12-11).
 
     Son dos páginas y no una: cada panel trae su propio arranque de admin, su
     script y su servidor, y fusionarlos obligaba a reescribir los dos. El menú
@@ -154,7 +154,9 @@
     display: block;
   }
 
-  /* En celular el menú pasa arriba, como pestañas en fila. */
+  /* En celular el menú pasa arriba, como pestañas. Con cuatro entradas
+     (Educación se sumó en 2026-12) una sola fila no cabe a 390 px: van de
+     dos en dos. */
   @media (max-width: 760px) {
     .admin-layout {
       grid-template-columns: minmax(0, 1fr);
@@ -163,7 +165,7 @@
 
     .admin-nav {
       position: static;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .admin-nav__titulo {
