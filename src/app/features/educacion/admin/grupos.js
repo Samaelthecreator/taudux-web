@@ -1,7 +1,7 @@
 /*
   Grupos de un curso autoprogresivo (Administración · Educación, maqueta 3):
-  la lista con modo, docentes y alumnos activos, crear un grupo y archivarlo
-  o reactivarlo.
+  la lista con modo (que se cambia ahí mismo), docentes y alumnos activos,
+  crear un grupo y archivarlo o reactivarlo.
 
   El grupo abierto (autoinscripción) se marca pero no se administra aquí: es
   de F3b. Crear y archivar son escrituras directas que permite
@@ -48,6 +48,17 @@
     ];
   }
 
+  // El abierto es siempre autoprogresivo (check de 0055) y uno archivado no
+  // se edita: los dos muestran el modo como texto.
+  function celdaModo(grupo) {
+    if (grupo.es_abierto || grupo.archivado) return N.textoModo(grupo.modo_navegacion);
+    return h("select", {
+      className: "field edu-admin__mover",
+      "aria-label": `Modo de «${grupo.nombre}»`,
+      dataset: { modo: grupo.id },
+    }, N.MODOS.map(({ valor, texto }) => h("option", { value: valor, selected: valor === grupo.modo_navegacion }, texto)));
+  }
+
   function accionesDe(grupo) {
     const botones = [h("a", { className: "button button--outline", href: RUTAS.grupo(grupo.id) }, "Abrir")];
     if (!grupo.es_abierto) {
@@ -78,7 +89,7 @@
         h("td", {},
           h("a", { href: RUTAS.grupo(g.id) }, g.nombre), " ", etiquetasDe(g),
           g.institucion ? h("span", { className: "edu-admin__secundario" }, g.institucion) : null),
-        h("td", {}, N.textoModo(g.modo_navegacion)),
+        h("td", {}, celdaModo(g)),
         h("td", { className: "edu-admin__cifra" }, g.es_abierto ? "—" : String(g.docentes)),
         h("td", { className: "edu-admin__cifra" }, String(g.alumnos)),
         h("td", {}, accionesDe(g)))))));
@@ -110,6 +121,29 @@
         await servicio.actualizarGrupo(grupo.id, { archivado: archivar });
         await recargar();
         mostrarToast(archivar ? "Grupo archivado." : "Grupo reactivado.", "success");
+      });
+    });
+
+    el("eduGruposLista").addEventListener("change", (evento) => {
+      const select = evento.target.closest("select[data-modo]");
+      if (!select) return;
+      const grupo = grupos.find((g) => g.id === select.dataset.modo);
+      if (!grupo) return;
+      const modo = select.value;
+      if (ocupado) {
+        // Otra acción en curso: no se guarda, así que el selector no miente.
+        select.value = grupo.modo_navegacion;
+        return;
+      }
+      accion(async () => {
+        try {
+          await servicio.actualizarGrupo(grupo.id, { modo_navegacion: modo });
+        } catch (error) {
+          select.value = grupo.modo_navegacion;
+          throw error;
+        }
+        await recargar();
+        mostrarToast(`«${grupo.nombre}» ahora es ${N.textoModo(modo).toLowerCase()}.`, "success");
       });
     });
 

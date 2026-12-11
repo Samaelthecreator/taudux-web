@@ -260,8 +260,13 @@
   const textoEstadoInscripcion = (estado) => ESTADOS_INSCRIPCION[estado] || estado;
   const textoOrigen = (origen) => ORIGENES[origen] || origen;
 
-  // Nombres de la maqueta 3 para modo_navegacion (D14).
-  const textoModo = (modo) => (modo === "libre" ? "Con profesor" : "Autoprogresivo");
+  // Nombres de modo_navegacion (D14). La maqueta 3 decía «Con profesor»; el
+  // usuario pidió «Con docente» el 2026-12-11, como en el resto de la sección.
+  const MODOS = Object.freeze([
+    Object.freeze({ valor: "progresivo", texto: "Autoprogresivo" }),
+    Object.freeze({ valor: "libre", texto: "Con docente" }),
+  ]);
+  const textoModo = (modo) => (modo === "libre" ? "Con docente" : "Autoprogresivo");
 
   /**
    * Por qué un grupo no admite asignaciones, movimientos ni docentes, con las
@@ -306,6 +311,7 @@
     resumenAsignacion,
     textoEstadoInscripcion,
     textoOrigen,
+    MODOS,
     textoModo,
     motivoSinAsignar,
   });

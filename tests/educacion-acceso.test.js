@@ -175,8 +175,8 @@ test("leerGrupo de un grupo que no existe es null", async () => {
   assert.equal(await servicio.leerGrupo("nada"), null);
 });
 
-test("textoModo usa los nombres de la maqueta: con profesor o autoprogresivo", () => {
-  assert.equal(N.textoModo("libre"), "Con profesor");
+test("textoModo: «Con docente» o «Autoprogresivo» (el usuario pidió «docente» el 2026-12-11)", () => {
+  assert.equal(N.textoModo("libre"), "Con docente");
   assert.equal(N.textoModo("progresivo"), "Autoprogresivo");
 });
 
@@ -186,4 +186,18 @@ test("motivoSinAsignar explica por qué un grupo no admite alumnos ni docentes, 
   assert.match(N.motivoSinAsignar({ archivado: true, es_abierto: false }, curso), /grupo está archivado/);
   assert.match(N.motivoSinAsignar({ archivado: false, es_abierto: true }, curso), /inscripción abierta/);
   assert.match(N.motivoSinAsignar({ archivado: false, es_abierto: false }, { estado: "archivado" }), /curso está archivado/);
+});
+
+test("MODOS da las opciones del selector de modo, autoprogresivo primero", () => {
+  assert.deepEqual(N.MODOS, [
+    { valor: "progresivo", texto: "Autoprogresivo" },
+    { valor: "libre", texto: "Con docente" },
+  ]);
+});
+
+test("cambiar el modo de un grupo es un update de modo_navegacion sobre ese grupo", async () => {
+  const cliente = clienteFalso({ edu_grupos: { data: [{ id: "g1", modo_navegacion: "libre" }], error: null } });
+  const servicio = crearServicioEducacionAdmin(cliente);
+  await servicio.actualizarGrupo("g1", { modo_navegacion: "libre" });
+  assert.deepEqual(cliente.llamadas[0].pasos.slice(0, 2), [["update", { modo_navegacion: "libre" }], ["eq", "id", "g1"]]);
 });
