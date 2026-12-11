@@ -14,7 +14,7 @@
 //                    edu_insertar_version. Con errores, no carga nada.
 //
 // Respuesta: { ok, code, message, errores, advertencias, resumen,
-// version_vigente, version? }. Un paquete con errores es 200 con ok: false y
+// version_vigente, pasos_nuevos, version? }. Un paquete con errores es 200 con ok: false y
 // code "paquete_invalido": es un resultado, no una falla.
 //
 // Las reglas de ejecución (solucion_falla, tiempo_excedido, inicial_aprueba,
@@ -27,6 +27,7 @@ import {
   compararConVigente,
   imagenesASubir,
   LIMITE_PAQUETE,
+  pasosNuevos,
   quitarCarpetaRaiz,
   resumenDelPaquete,
   revisarFormatosDeImagen,
@@ -223,7 +224,11 @@ export function createCargarCursoHandler(overrides = {}) {
         errores.push({ codigo: "paquete_repetido", ruta: pedido.ruta, mensaje: "Este .zip ya se cargó antes" });
       }
       const advertencias = [...leido.advertencias, ...compararConVigente(paquete, vigente)];
-      const extra = { resumen: resumenDelPaquete(paquete), version_vigente: vigente.version_vigente ?? null };
+      const extra = {
+        resumen: resumenDelPaquete(paquete),
+        version_vigente: vigente.version_vigente ?? null,
+        pasos_nuevos: pasosNuevos(paquete, vigente),
+      };
       if (errores.length || pedido.simular) return reporte(errores, advertencias, extra);
 
       // Las imágenes van por hash: una que ya existe es la misma.

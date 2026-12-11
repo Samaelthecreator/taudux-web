@@ -156,6 +156,16 @@ export function compararConVigente(paquete, resumen) {
   return advertencias;
 }
 
+/**
+ * Las claves del paquete que la versión vigente no tiene, en el orden del
+ * paquete. Sin vigente son todas. Las muestra el paso «Comparar» de la carga;
+ * los pasos cuyo contenido cambió se detectan en F4 (hace falta un hash por paso).
+ */
+export function pasosNuevos(paquete, resumen) {
+  const vigentes = new Set(resumen.pasos.map((paso) => paso.clave));
+  return paquete.bloques.flatMap((b) => b.pasos).map((p) => p.clave).filter((clave) => !vigentes.has(clave));
+}
+
 function reescribirMarkdown(markdown, imagenes) {
   if (!markdown) return markdown;
   return markdown.replace(PATRON_IMAGEN, (coincidencia, ruta) => {

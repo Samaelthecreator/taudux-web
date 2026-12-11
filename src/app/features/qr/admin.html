@@ -71,15 +71,16 @@
       </noscript>
 
       <div class="admin-layout" id="adminContent" hidden>
-          <!-- Menú de la sección Administración: el mismo en las tres páginas
-               de admin (admin/usuarios.html, transactions/admin.html y
-               qr/admin.html), con
+          <!-- Menú de la sección Administración: el mismo en todas las páginas
+               de admin (admin/usuarios.html, transactions/admin.html,
+               qr/admin.html y las de educacion/admin/), con
                aria-current en la propia. Lo fija tests/admin-nav.test.js. -->
           <nav class="admin-nav" aria-label="Secciones de administración">
             <p class="admin-nav__titulo" aria-hidden="true">Administración</p>
             <a class="admin-nav__link" href="/app/features/admin/usuarios.html">Usuarios</a>
             <a class="admin-nav__link" href="/app/features/transactions/admin.html">Extractor</a>
             <a class="admin-nav__link" href="/app/features/qr/admin.html" aria-current="page">QR</a>
+            <a class="admin-nav__link" href="/app/features/educacion/admin/cursos.html">Educación</a>
           </nav>
 
         <div class="admin-layout__contenido qr__contenido">

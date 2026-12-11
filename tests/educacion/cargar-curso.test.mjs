@@ -157,6 +157,9 @@ Deno.test("simular valida y compara, pero no sube ni inserta nada", async () => 
   assertEquals(r.cuerpo.advertencias, []);
   assertEquals(r.cuerpo.resumen, { slug: "curso-de-prueba", bloques: 2, pasos: 5, ejercicios: 2, tests: 5, imagenes: 2 });
   assertEquals(r.cuerpo.version_vigente, null);
+  assertEquals(r.cuerpo.pasos_nuevos,
+    ["variables", "suma-de-variables", "resumen-introduccion", "saludo", "resumen-funciones"],
+    "sin vigente, todos los pasos son nuevos");
   assertEquals(e.registro.descargas, [{ bucket: "edu-paquetes", ruta: RUTA }]);
   assertEquals(e.registro.subidas, []);
   assertEquals(e.registro.rpc.map((x) => x.nombre), ["edu_resumen_vigente"]);
@@ -244,6 +247,8 @@ Deno.test("compara con la vigente: claves eliminadas con sus alumnos y cambios d
   ]);
   assertMatch(r.cuerpo.advertencias[1].mensaje, /3 alumnos/);
   assertMatch(r.cuerpo.advertencias[2].mensaje, /nadie/);
+  assertEquals(r.cuerpo.pasos_nuevos, ["resumen-introduccion", "saludo", "resumen-funciones"],
+    "los pasos del paquete que la vigente no tiene, en el orden del paquete");
 });
 
 Deno.test("un .zip de más de 20 MB es paquete_grande", async () => {
