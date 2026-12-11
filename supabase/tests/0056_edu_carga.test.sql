@@ -392,4 +392,68 @@ end
 $no_admin$;
 reset role;
 
+-- 7. Resumen de la vigente para comparar una carga nueva (solo service_role):
+--    sus pasos con cuántos alumnos tienen progreso en cada clave, y si el hash
+--    ya se cargó.
+do $resumen_privilegios$
+declare
+  r text;
+begin
+  foreach r in array array['anon', 'authenticated'] loop
+    if has_function_privilege(r, 'public.edu_resumen_vigente(text,text)', 'execute') then
+      raise exception '% no debe leer el resumen de la vigente', r;
+    end if;
+  end loop;
+end
+$resumen_privilegios$;
+
+update public.edu_cursos set estado = 'publicado' where slug = 'curso-de-prueba';
+create temp table v4 as
+select (public.edu_insertar_version(pg_temp.paquete('Cuatro', 'tema-cuatro'), 'hash-4', 'cargas/4.zip', null)->>'version_id')::uuid as id;
+grant select on v4 to authenticated;
+select set_config('request.jwt.claim.sub', '56000000-0000-4000-8000-00000000000a', false);
+set role authenticated;
+select public.edu_guardar_verificacion(id, '{"aprobada": true}'), public.edu_publicar_version(id) from v4;
+reset role;
+insert into public.edu_grupos (id, curso_id, nombre)
+select '56c00000-0000-4000-8000-000000000001', id, 'Grupo' from public.edu_cursos where slug = 'curso-de-prueba';
+insert into public.edu_inscripciones (id, user_id, curso_id, grupo_id, origen)
+select x.id, x.u, c.id, '56c00000-0000-4000-8000-000000000001', 'manual'
+  from public.edu_cursos c,
+       (values ('56d00000-0000-4000-8000-000000000001'::uuid, '56000000-0000-4000-8000-000000000001'::uuid),
+               ('56d00000-0000-4000-8000-000000000002'::uuid, '56000000-0000-4000-8000-000000000002'::uuid)) as x (id, u)
+ where c.slug = 'curso-de-prueba';
+insert into public.edu_progreso (inscripcion_id, paso_clave) values
+  ('56d00000-0000-4000-8000-000000000001', 'suma'),
+  ('56d00000-0000-4000-8000-000000000001', 'tema-cuatro'),
+  ('56d00000-0000-4000-8000-000000000002', 'tema-cuatro'),
+  -- Progreso en una clave que ya no está en la vigente: no aparece.
+  ('56d00000-0000-4000-8000-000000000002', 'tema-uno');
+
+set role service_role;
+do $resumen$
+declare
+  r jsonb;
+begin
+  r := public.edu_resumen_vigente('curso-de-prueba', 'hash-4');
+  if r <> jsonb_build_object(
+       'hash_repetido', true,
+       'version_vigente', jsonb_build_object('numero', 4, 'version', '1.0.0'),
+       'pasos', jsonb_build_array(
+         jsonb_build_object('clave', 'tema-cuatro', 'tipo', 'teoria', 'alumnos', 2),
+         jsonb_build_object('clave', 'suma', 'tipo', 'ejercicio', 'alumnos', 1))) then
+    raise exception 'resumen de la vigente: %', r;
+  end if;
+  r := public.edu_resumen_vigente('curso-de-prueba', 'otro-hash');
+  if (r->>'hash_repetido')::boolean then
+    raise exception 'un hash nuevo no está repetido';
+  end if;
+  r := public.edu_resumen_vigente('no-existe', 'otro-hash');
+  if r <> '{"hash_repetido": false, "version_vigente": null, "pasos": []}'::jsonb then
+    raise exception 'un curso nuevo no tiene vigente: %', r;
+  end if;
+end
+$resumen$;
+reset role;
+
 \echo 'OK 0056_edu_carga'

@@ -221,6 +221,38 @@ begin
 end;
 $$;
 
+-- Lo que la Edge Function necesita para comparar una carga con la versión
+-- vigente (§6.6): sus pasos, con cuántos alumnos tienen progreso en cada clave
+-- (para advertir qué se pierde si una clave desaparece), y si el .zip ya se
+-- cargó. Solo lectura; solo service_role.
+create function public.edu_resumen_vigente(p_slug text, p_hash text)
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'hash_repetido', exists (select 1 from public.edu_versiones where hash_paquete = p_hash),
+    'version_vigente', (
+      select jsonb_build_object('numero', v.numero, 'version', v.version_contenido)
+        from public.edu_cursos c
+        join public.edu_versiones v on v.id = c.version_vigente_id
+       where c.slug = p_slug),
+    'pasos', coalesce((
+      select jsonb_agg(
+               jsonb_build_object('clave', p.clave, 'tipo', p.tipo, 'alumnos', (
+                 select count(distinct i.user_id)
+                   from public.edu_progreso g
+                   join public.edu_inscripciones i on i.id = g.inscripcion_id
+                  where i.curso_id = c.id and g.paso_clave = p.clave))
+               order by b.orden, p.orden)
+        from public.edu_cursos c
+        join public.edu_pasos p on p.version_id = c.version_vigente_id
+        join public.edu_bloques b on b.id = p.bloque_id
+       where c.slug = p_slug), '[]'::jsonb)
+  );
+$$;
+
 -- --------------------------------------------------------------------------- --
 -- Funciones del admin (las llama el navegador; adentro se exige es_admin)
 -- --------------------------------------------------------------------------- --
@@ -399,6 +431,8 @@ $$;
 
 revoke all on function public.edu_insertar_version(jsonb, text, text, uuid) from public, anon, authenticated;
 grant execute on function public.edu_insertar_version(jsonb, text, text, uuid) to service_role;
+revoke all on function public.edu_resumen_vigente(text, text) from public, anon, authenticated;
+grant execute on function public.edu_resumen_vigente(text, text) to service_role;
 
 revoke all on function public.edu_exigir_admin() from public, anon, authenticated;
 revoke all on function public.edu_aplicar_vigente(uuid, uuid) from public, anon, authenticated;

@@ -41,7 +41,7 @@ const CAMPOS_TEST = new Set(["nombre", "visible", "salida", "preparacion", "llam
 const PREDETERMINADOS = { intentos_para_solucion: 3, tiempo_limite_ms: 5000 };
 export const LIMITE_IMAGEN = 2 * 1024 * 1024;
 
-const PATRON_IMAGEN = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
+export const PATRON_IMAGEN = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 const PATRON_EJEMPLO = /^### Ejemplo (\d+)\b/gm;
 const PATRON_CERCA = /^(`{3,})([^\n]*)$/;
 const PATRON_ESQUEMA = /^[a-z][a-z0-9+.-]*:/i;
@@ -71,7 +71,7 @@ function sufijo(nombre) {
 }
 
 // Normaliza una ruta relativa a la raíz del curso; null si sale de ella.
-function normalizarRuta(ruta) {
+export function normalizarRuta(ruta) {
   if (ruta.startsWith("/")) return null;
   const partes = [];
   for (const parte of ruta.split("/")) {
@@ -103,7 +103,7 @@ function bloquesDeCodigo(markdown) {
   return bloques;
 }
 
-async function sha256Hex(datos) {
+export async function sha256Hex(datos) {
   const digest = await crypto.subtle.digest("SHA-256", datos);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
