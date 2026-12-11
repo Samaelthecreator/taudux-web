@@ -27,6 +27,12 @@
   }
 
   /* Los .button del sitio no tienen estado deshabilitado propio. */
+  /* Un enlace con aspecto de botón no lleva el subrayado del enlace
+     (.button no lo quita; se acota a esta sección). */
+  .edu-admin a.button {
+    text-decoration: none;
+  }
+
   .edu-admin .button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -165,7 +171,6 @@
     padding: 0.35rem 0.8rem;
     font-size: 0.8rem;
     white-space: nowrap;
-    text-decoration: none;
   }
 
   /* --- Detalle del curso ---------------------------------------------------- */
