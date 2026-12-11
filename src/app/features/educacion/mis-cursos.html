@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Fuera de buscadores: es la lista personal del alumno. -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/assets/images/1.png">
+  <title>Mis cursos | Taudux</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/app/shared/floating-menu/floating-menu.css">
+  <link rel="stylesheet" href="/app/shared/navbar/navbar.css">
+  <link rel="stylesheet" href="/app/shared/button/button.css">
+  <link rel="stylesheet" href="/app/shared/panel/panel.css">
+  <link rel="stylesheet" href="/app/features/educacion/mis-cursos.css">
+  <script defer src="/app/core/analytics/ga4.js"></script>
+</head>
+
+<body>
+  <nav class="navbar" aria-label="Navegación principal">
+    <a href="/" class="navbar__brand">
+      <img src="/assets/images/logo-horizontal2.png" alt="Taudux logo" class="navbar__logo">
+    </a>
+    <div class="navbar__links navbar__links--visible navbar__links--simple">
+      <a href="#" id="accessBtn" class="navbar__link button button--access">Salir</a>
+    </div>
+  </nav>
+
+  <main class="mis-cursos">
+    <div class="u-contenedor u-contenedor--medio">
+      <header class="mis-cursos__cabecera">
+        <h1 class="mis-cursos__titulo">Mis cursos</h1>
+        <p class="mis-cursos__intro">Los cursos autoprogresivos en los que estás inscrito.</p>
+      </header>
+
+      <p class="mis-cursos__estado panel" id="misCursosEstado" role="status" aria-live="polite" aria-busy="true">
+        Cargando tus cursos.
+      </p>
+
+      <noscript>
+        <p class="mis-cursos__estado panel">Necesitas habilitar JavaScript para ver tus cursos.</p>
+      </noscript>
+
+      <ul class="mis-cursos__lista" id="misCursosLista" hidden></ul>
+
+      <section class="mis-cursos__vacio panel" id="misCursosVacio" aria-labelledby="misCursosVacioTitulo" hidden>
+        <h2 class="mis-cursos__vacio-titulo" id="misCursosVacioTitulo">Aún no tienes cursos</h2>
+        <p>
+          Si tu institución te inscribió, revisa que entraste con el mismo correo que les diste.
+          Si es otro, pídeles que te inscriban con este.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/core/supabase/supabase-client.js"></script>
+  <script src="/app/core/auth/auth.service.js"></script>
+  <script src="/app/shared/navbar/navbar.js"></script>
+  <script src="/app/features/educacion/mis-cursos.service.js"></script>
+  <script src="/app/features/educacion/mis-cursos.js"></script>
+</body>
+
+</html>

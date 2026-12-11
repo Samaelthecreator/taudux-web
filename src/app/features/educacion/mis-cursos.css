@@ -1,0 +1,96 @@
+/* «Mis cursos» del alumno (educación autoprogresiva, F3.4; maqueta 5). */
+@layer features {
+  .mis-cursos {
+    min-block-size: 100vh;
+    padding-block: var(--espacio-bajo-navbar, calc(var(--navbar-height) + 2rem)) 4rem;
+    padding-inline: 2rem;
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+
+  @media (max-width: 760px) {
+    .mis-cursos {
+      padding-inline: 1rem;
+    }
+  }
+
+  /* `display: grid` de abajo le gana al `[hidden]` del navegador. */
+  .mis-cursos [hidden] {
+    display: none;
+  }
+
+  .mis-cursos__cabecera {
+    margin-block-end: 1.5rem;
+  }
+
+  .mis-cursos__titulo {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+  }
+
+  .mis-cursos__intro,
+  .mis-cursos__meta,
+  .mis-cursos__detalle {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .mis-cursos__lista {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mis-cursos__curso {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .mis-cursos__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+  }
+
+  .mis-cursos__nombre {
+    margin: 0;
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mis-cursos__etiqueta {
+    padding: 0.1rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+    border-radius: 999px;
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .mis-cursos__meta,
+  .mis-cursos__detalle {
+    font-size: 0.9rem;
+  }
+
+  .mis-cursos__descripcion {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .mis-cursos__vacio-titulo {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  .mis-cursos__vacio p,
+  .mis-cursos__estado {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+}
