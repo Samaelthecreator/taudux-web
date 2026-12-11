@@ -119,6 +119,14 @@ insert into public.edu_tests (paso_id, orden, nombre, visible, definicion) value
   ('55d00000-0000-4000-8000-000000000001', 2, 'oculto', false, '{"llamada": "print(suma(2, 2))", "salida": "4"}'),
   ('55d00000-0000-4000-8000-000000000002', 1, 'visible', true, '{"llamada": "", "salida": "hola"}');
 
+-- v3: versión 2 de c1, cargada y sin publicar (la vista previa del admin).
+insert into public.edu_versiones (id, curso_id, numero, version_contenido, formato, hash_paquete, ruta_paquete, estado, cargada_por) values
+  ('55e00000-0000-4000-8000-000000000003', '55c00000-0000-4000-8000-000000000001', 2, '1.1.0', 1, 'h3', 'p/3.zip', 'cargada', '55000000-0000-4000-8000-00000000000a');
+insert into public.edu_bloques (id, version_id, clave, orden, titulo) values
+  ('55b00000-0000-4000-8000-000000000003', '55e00000-0000-4000-8000-000000000003', 'variables', 1, 'Variables');
+insert into public.edu_pasos (id, version_id, bloque_id, clave, orden, tipo, runtime, titulo, contenido_md, intentos_para_solucion, tiempo_limite_ms) values
+  ('55d00000-0000-4000-8000-000000000003', '55e00000-0000-4000-8000-000000000003', '55b00000-0000-4000-8000-000000000003', 'nuevo-tema', 1, 'teoria', 'python', 'Nuevo', 'Borrador', 3, 5000);
+
 insert into public.edu_pistas (paso_id, orden, contenido_md) values
   ('55d00000-0000-4000-8000-000000000001', 1, 'Usa +');
 insert into public.edu_soluciones (paso_id, codigo, explicacion_md) values
@@ -221,7 +229,21 @@ declare
     $i$insert into public.edu_envios (inscripcion_id, user_id, version_id, paso_clave, codigo, tests_total, tests_pasados, aprobado) values ('55100000-0000-4000-8000-000000000001', '55000000-0000-4000-8000-000000000001', '55e00000-0000-4000-8000-000000000001', 'suma', repeat('x', 20001), 1, 1, true)$i$,
     $i$insert into public.edu_versiones (curso_id, numero, formato, hash_paquete, ruta_paquete) values ('55c00000-0000-4000-8000-000000000001', 1, 1, 'otro', 'p/x.zip')$i$,
     $i$insert into public.edu_versiones (curso_id, numero, formato, hash_paquete, ruta_paquete) values ('55c00000-0000-4000-8000-000000000001', 2, 1, 'h1', 'p/x.zip')$i$,
-    $i$insert into public.edu_pasos (version_id, bloque_id, clave, orden, tipo, titulo, contenido_md, intentos_para_solucion, tiempo_limite_ms) values ('55e00000-0000-4000-8000-000000000001', '55b00000-0000-4000-8000-000000000001', 'suma', 2, 'teoria', 't', 'x', 3, 5000)$i$
+    $i$insert into public.edu_pasos (version_id, bloque_id, clave, orden, tipo, titulo, contenido_md, intentos_para_solucion, tiempo_limite_ms) values ('55e00000-0000-4000-8000-000000000001', '55b00000-0000-4000-8000-000000000001', 'suma', 2, 'teoria', 't', 'x', 3, 5000)$i$,
+    -- Coherencia: cada referencia apunta a algo del mismo curso, versión o alumno.
+    $i$insert into public.edu_inscripciones (user_id, curso_id, grupo_id, origen) values ('55000000-0000-4000-8000-0000000000ee', '55c00000-0000-4000-8000-000000000002', '55f00000-0000-4000-8000-000000000001', 'manual')$i$,
+    $i$insert into public.edu_inscripciones (user_id, curso_id, grupo_id, origen, codigo_id) values ('55000000-0000-4000-8000-0000000000ee', '55c00000-0000-4000-8000-000000000001', '55f00000-0000-4000-8000-000000000002', 'codigo', '55900000-0000-4000-8000-000000000001')$i$,
+    $i$insert into public.edu_pasos (version_id, bloque_id, clave, orden, tipo, titulo, contenido_md, intentos_para_solucion, tiempo_limite_ms) values ('55e00000-0000-4000-8000-000000000002', '55b00000-0000-4000-8000-000000000001', 'cruzado', 9, 'teoria', 't', 'x', 3, 5000)$i$,
+    $i$update public.edu_cursos set version_vigente_id = '55e00000-0000-4000-8000-000000000001' where id = '55c00000-0000-4000-8000-000000000002'$i$,
+    $i$insert into public.edu_envios (inscripcion_id, user_id, version_id, paso_clave, codigo, tests_total, tests_pasados, aprobado) values ('55100000-0000-4000-8000-000000000001', '55000000-0000-4000-8000-000000000002', '55e00000-0000-4000-8000-000000000001', 'suma', 'x', 1, 1, true)$i$,
+    $i$insert into public.edu_envios (inscripcion_id, user_id, version_id, paso_clave, codigo, tests_total, tests_pasados, aprobado) values ('55100000-0000-4000-8000-000000000001', '55000000-0000-4000-8000-000000000001', '55e00000-0000-4000-8000-000000000002', 'hola', 'x', 1, 1, true)$i$,
+    -- Borrar no se lleva el trabajo de los alumnos: se archiva o se retira.
+    $i$delete from public.edu_cursos where id = '55c00000-0000-4000-8000-000000000001'$i$,
+    $i$delete from public.edu_versiones where id = '55e00000-0000-4000-8000-000000000001'$i$,
+    $i$delete from public.edu_grupos where id = '55f00000-0000-4000-8000-000000000001'$i$,
+    -- El grupo abierto es de los cursos públicos.
+    $i$insert into public.edu_grupos (curso_id, nombre, es_abierto) values ('55c00000-0000-4000-8000-000000000001', 'Abierto en privado', true)$i$,
+    $i$update public.edu_cursos set visibilidad = 'privado' where id = '55c00000-0000-4000-8000-000000000002'$i$
   ];
   s text;
 begin
@@ -230,7 +252,7 @@ begin
       execute s;
       raise exception 'debió rechazarse: %', s;
     exception
-      when check_violation or unique_violation then null;
+      when check_violation or unique_violation or foreign_key_violation then null;
     end;
   end loop;
 end
@@ -283,7 +305,10 @@ begin
     raise exception 'u1 ve su curso privado y el público, no el borrador';
   end if;
   if (select array_agg(clave) from public.edu_pasos) is distinct from array['suma'] then
-    raise exception 'u1 ve solo los pasos de su curso';
+    raise exception 'u1 ve solo los pasos publicados de su curso';
+  end if;
+  if (select count(*) from public.edu_versiones) <> 2 or (select count(*) from public.edu_bloques) <> 2 then
+    raise exception 'u1 no ve la versión cargada sin publicar';
   end if;
   if (select count(*) from public.edu_tests) <> 2 then
     raise exception 'u1 ve los tests de su curso (D5: también los ocultos)';
@@ -376,7 +401,10 @@ begin
     raise exception 'd ve progreso y envíos solo de g1';
   end if;
   if (select array_agg(clave) from public.edu_pasos) is distinct from array['suma'] then
-    raise exception 'd ve los pasos del curso de su grupo';
+    raise exception 'd ve los pasos publicados del curso de su grupo';
+  end if;
+  if exists (select 1 from public.edu_versiones where estado <> 'publicada') then
+    raise exception 'd no ve versiones sin publicar';
   end if;
   if (select array_agg(slug) from public.edu_cursos where visibilidad = 'privado') is distinct from array['python-desde-cero'] then
     raise exception 'd ve el curso privado de su grupo';
@@ -425,7 +453,8 @@ declare
   n bigint;
 begin
   if (select count(*) from public.edu_cursos) <> 3
-     or (select count(*) from public.edu_pasos) <> 2
+     or (select count(*) from public.edu_versiones) <> 3
+     or (select count(*) from public.edu_pasos) <> 3
      or (select count(*) from public.edu_grupos) <> 3
      or (select count(*) from public.edu_codigos) <> 1
      or (select count(*) from public.edu_inscripciones) <> 3

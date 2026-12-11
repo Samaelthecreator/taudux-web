@@ -26,6 +26,21 @@
 --   2. Pistas y soluciones no tienen ninguna política de lectura: ni siquiera
 --      el admin las lee de la tabla. Salen por RPC cuando corresponde.
 --
+-- COHERENCIA ENTRE TABLAS. La RLS decide con estas columnas, así que cada
+-- referencia apunta a algo del mismo curso, versión o alumno, con llaves
+-- foráneas compuestas (y un trigger donde no alcanza una llave): una
+-- inscripción, al grupo y al código de su curso; un paso, al bloque de su
+-- versión; la versión vigente, a una versión del mismo curso; un envío, a la
+-- inscripción de su alumno y a una versión de su curso. El grupo abierto solo
+-- existe en un curso público.
+--
+-- NADA SE LLEVA EL TRABAJO DE LOS ALUMNOS. Borrar un curso, un grupo o una
+-- versión con inscripciones o envíos se rechaza: se archiva o se retira. Lo
+-- único que borra lo de un alumno es borrar su cuenta.
+--
+-- VERSIONES SIN PUBLICAR. Una versión `cargada` (o `retirada`) y su contenido
+-- solo los ve el admin: la vista previa es suya.
+--
 -- Los tests ocultos SÍ viajan al alumno inscrito (D5): es un límite conocido
 -- del diseño, por eso la constancia de finalización solo dice «completó».
 --
@@ -122,14 +137,18 @@ create table public.edu_versiones (
   cargada_en        timestamptz not null default now(),
   publicada_en      timestamptz,
   constraint edu_versiones_numero_unico unique (curso_id, numero),
+  constraint edu_versiones_id_curso_unico unique (id, curso_id),
   constraint edu_versiones_numero_valido check (numero >= 1),
   constraint edu_versiones_formato_valido check (formato >= 1),
   constraint edu_versiones_estado_valido check (estado in ('cargada', 'publicada', 'retirada'))
 );
 
+-- La vigente es una versión del MISMO curso. Si se borra, solo se vacía
+-- version_vigente_id (set null de una columna, PostgreSQL 15+).
 alter table public.edu_cursos
   add constraint edu_cursos_version_vigente_fk
-  foreign key (version_vigente_id) references public.edu_versiones (id) on delete set null;
+  foreign key (version_vigente_id, id) references public.edu_versiones (id, curso_id)
+  on delete set null (version_vigente_id);
 
 create table public.edu_bloques (
   id          uuid primary key default gen_random_uuid(),
@@ -139,13 +158,14 @@ create table public.edu_bloques (
   titulo      text not null,
   descripcion text,
   constraint edu_bloques_clave_unica unique (version_id, clave),
-  constraint edu_bloques_orden_unico unique (version_id, orden)
+  constraint edu_bloques_orden_unico unique (version_id, orden),
+  constraint edu_bloques_id_version_unico unique (id, version_id)
 );
 
 create table public.edu_pasos (
   id                     uuid primary key default gen_random_uuid(),
   version_id             uuid not null references public.edu_versiones (id) on delete cascade,
-  bloque_id              uuid not null references public.edu_bloques (id) on delete cascade,
+  bloque_id              uuid not null,
   -- Estable entre versiones: el progreso se guarda por clave (D4).
   clave                  text not null,
   orden                  int not null,
@@ -163,6 +183,9 @@ create table public.edu_pasos (
   tiempo_limite_ms       int not null,
   stdin_permitido        boolean not null default false,
   constraint edu_pasos_clave_unica unique (version_id, clave),
+  -- El bloque es de la misma versión que el paso.
+  constraint edu_pasos_bloque_fk foreign key (bloque_id, version_id)
+    references public.edu_bloques (id, version_id) on delete cascade,
   constraint edu_pasos_tipo_valido check (tipo in ('teoria', 'ejercicio')),
   constraint edu_pasos_runtime_valido check (runtime in ('python')),
   constraint edu_pasos_modo_test_valido check (modo_test is null or modo_test in ('salida')),
@@ -221,7 +244,8 @@ create table public.edu_grupos (
   constraint edu_grupos_abierto_progresivo
     check (not es_abierto or modo_navegacion = 'progresivo'),
   constraint edu_grupos_fechas_validas
-    check (inicia_en is null or termina_en is null or termina_en >= inicia_en)
+    check (inicia_en is null or termina_en is null or termina_en >= inicia_en),
+  constraint edu_grupos_id_curso_unico unique (id, curso_id)
 );
 
 -- Un solo grupo abierto por curso.
@@ -244,7 +268,8 @@ create table public.edu_codigos (
   constraint edu_codigos_vigencia_valida
     check (vigente_hasta is null or vigente_hasta > vigente_desde),
   constraint edu_codigos_usos_validos
-    check (usos >= 0 and (usos_maximos is null or usos_maximos >= 1))
+    check (usos >= 0 and (usos_maximos is null or usos_maximos >= 1)),
+  constraint edu_codigos_id_grupo_unico unique (id, grupo_id)
 );
 
 create table public.edu_grupo_docentes (
@@ -260,10 +285,11 @@ create index edu_grupo_docentes_user_idx on public.edu_grupo_docentes (user_id);
 create table public.edu_inscripciones (
   id                  uuid primary key default gen_random_uuid(),
   user_id             uuid not null references auth.users (id) on delete cascade,
-  curso_id            uuid not null references public.edu_cursos (id) on delete cascade,
-  grupo_id            uuid not null references public.edu_grupos (id) on delete cascade,
+  -- Sin cascada: borrar el curso o el grupo de una inscripción se rechaza.
+  curso_id            uuid not null references public.edu_cursos (id) on delete restrict,
+  grupo_id            uuid not null,
   origen              text not null,
-  codigo_id           uuid references public.edu_codigos (id) on delete set null,
+  codigo_id           uuid,
   asignado_por        uuid references auth.users (id) on delete set null,
   estado              text not null default 'activa',
   inscrito_en         timestamptz not null default now(),
@@ -271,6 +297,12 @@ create table public.edu_inscripciones (
   completado_en       timestamptz,
   -- Una inscripción por curso.
   constraint edu_inscripciones_una_por_curso unique (user_id, curso_id),
+  constraint edu_inscripciones_id_user_unico unique (id, user_id),
+  -- El grupo es del mismo curso, y el código, del mismo grupo.
+  constraint edu_inscripciones_grupo_fk foreign key (grupo_id, curso_id)
+    references public.edu_grupos (id, curso_id) on delete restrict,
+  constraint edu_inscripciones_codigo_fk foreign key (codigo_id, grupo_id)
+    references public.edu_codigos (id, grupo_id) on delete set null (codigo_id),
   constraint edu_inscripciones_origen_valido check (origen in ('codigo', 'manual', 'publico')),
   constraint edu_inscripciones_estado_valido check (estado in ('activa', 'baja'))
 );
@@ -297,10 +329,13 @@ create table public.edu_progreso (
 -- Solo se insertan filas: nadie las edita ni las borra desde el navegador.
 create table public.edu_envios (
   id                    bigint generated always as identity primary key,
-  inscripcion_id        uuid not null references public.edu_inscripciones (id) on delete cascade,
+  inscripcion_id        uuid not null,
   -- Repetido a propósito, para simplificar la RLS y el borrado de la cuenta.
+  -- Es el mismo alumno de la inscripción (llave compuesta de abajo).
   user_id               uuid not null references auth.users (id) on delete cascade,
-  version_id            uuid not null references public.edu_versiones (id) on delete cascade,
+  -- Sin cascada: una versión con envíos no se borra, se retira. Que sea del
+  -- curso de la inscripción lo revisa edu_envios_coherente().
+  version_id            uuid not null references public.edu_versiones (id) on delete restrict,
   paso_clave            text not null,
   codigo                text not null,
   -- tests_total lo calcula el servidor a partir de edu_tests.
@@ -314,6 +349,8 @@ create table public.edu_envios (
   verificado_en         timestamptz,
   verificacion_servidor jsonb,
   creado_en             timestamptz not null default now(),
+  constraint edu_envios_inscripcion_fk foreign key (inscripcion_id, user_id)
+    references public.edu_inscripciones (id, user_id) on delete cascade,
   constraint edu_envios_codigo_largo check (char_length(codigo) <= 20000),
   constraint edu_envios_tests_validos check (tests_total >= 0 and tests_pasados between 0 and tests_total),
   constraint edu_envios_verificado_por_valido check (verificado_por in ('navegador', 'servidor'))
@@ -332,6 +369,87 @@ create table public.edu_intentos_codigo (
 );
 
 create index edu_intentos_codigo_user_idx on public.edu_intentos_codigo (user_id, ocurrido_en desc);
+
+-- --------------------------------------------------------------------------- --
+-- Coherencia que una llave foránea no alcanza a expresar
+-- --------------------------------------------------------------------------- --
+
+-- El envío es de una versión del curso de su inscripción.
+create function public.edu_envios_coherente()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1
+      from public.edu_inscripciones i
+      join public.edu_versiones v on v.curso_id = i.curso_id
+     where i.id = new.inscripcion_id
+       and v.id = new.version_id
+  ) then
+    raise exception using
+      errcode = 'check_violation',
+      message = 'edu_envios: la versión no es del curso de la inscripción';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger edu_envios_coherente
+  before insert or update of inscripcion_id, version_id on public.edu_envios
+  for each row execute function public.edu_envios_coherente();
+
+-- El grupo abierto (autoinscripción) solo existe en un curso público (D14).
+create function public.edu_grupos_abierto_en_publico()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if new.es_abierto and not exists (
+    select 1 from public.edu_cursos
+     where id = new.curso_id and visibilidad = 'publico'
+  ) then
+    raise exception using
+      errcode = 'check_violation',
+      message = 'edu_grupos: un grupo abierto solo puede ser de un curso público';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger edu_grupos_abierto_en_publico
+  before insert or update of es_abierto, curso_id on public.edu_grupos
+  for each row execute function public.edu_grupos_abierto_en_publico();
+
+-- Y del otro lado: un curso con grupo abierto no pasa a privado.
+create function public.edu_cursos_privado_sin_abierto()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if new.visibilidad = 'privado' and exists (
+    select 1 from public.edu_grupos
+     where curso_id = new.id and es_abierto
+  ) then
+    raise exception using
+      errcode = 'check_violation',
+      message = 'edu_cursos: un curso con grupo abierto no puede ser privado';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger edu_cursos_privado_sin_abierto
+  before update of visibilidad on public.edu_cursos
+  for each row execute function public.edu_cursos_privado_sin_abierto();
+
+-- Funciones de trigger: nadie las llama por API.
+revoke all on function public.edu_envios_coherente() from public, anon, authenticated;
+revoke all on function public.edu_grupos_abierto_en_publico() from public, anon, authenticated;
+revoke all on function public.edu_cursos_privado_sin_abierto() from public, anon, authenticated;
 
 -- --------------------------------------------------------------------------- --
 -- Funciones auxiliares (§4.1), mismo estilo que es_admin(): security definer
@@ -480,23 +598,30 @@ create policy edu_cursos_write_admin
   using ((select public.es_admin()))
   with check ((select public.es_admin()));
 
--- Versiones y bloques: igual que el curso. Escritura solo service_role.
+-- Versiones y bloques: igual que el curso, y solo las publicadas; las
+-- cargadas o retiradas, solo el admin. Escritura solo service_role.
 create policy edu_versiones_select
   on public.edu_versiones for select
   to anon, authenticated
-  using (public.edu_puede_ver_curso(curso_id));
+  using (
+    public.edu_puede_ver_curso(curso_id)
+    and (estado = 'publicada' or (select public.es_admin()))
+  );
 
 create policy edu_bloques_select
   on public.edu_bloques for select
   to anon, authenticated
   using (exists (select 1 from public.edu_versiones v where v.id = version_id));
 
--- Pasos y tests: alumnos activos, docentes del curso y admin.
+-- Pasos y tests: alumnos activos, docentes del curso y admin, de las versiones
+-- que cada quien puede ver (la subconsulta pasa por la RLS de edu_versiones).
 create policy edu_pasos_select
   on public.edu_pasos for select
   to authenticated
-  using (public.edu_puede_ver_contenido(
-    (select v.curso_id from public.edu_versiones v where v.id = version_id)
+  using (exists (
+    select 1 from public.edu_versiones v
+     where v.id = version_id
+       and public.edu_puede_ver_contenido(v.curso_id)
   ));
 
 create policy edu_tests_select
