@@ -1,5 +1,5 @@
 {
-  "descripcion": "Cada caso parte de una copia de fixtures/valido/ y le aplica `cambios`, por ruta: un texto reemplaza el archivo; null lo borra; {\"reemplazar\": [viejo, nuevo]} cambia un texto que aparece exactamente una vez; {\"bytes\": n} escribe n bytes en cero. El validador local (tools/educacion/validar_curso.py) y la Edge Function de carga deben reportar exactamente esos códigos de error y de advertencia.",
+  "descripcion": "Cada caso parte de una copia de fixtures/valido/ y le aplica `cambios`, por ruta: un texto reemplaza el archivo; null lo borra; {\"reemplazar\": [viejo, nuevo]} cambia un texto que aparece exactamente una vez; {\"bytes\": n} escribe n bytes en cero. El validador local (tools/educacion/validar_curso.py) y la Edge Function de carga deben reportar exactamente esos códigos de error y de advertencia. Los casos con \"requiere_ejecucion\" necesitan correr Python: la Edge Function no los ve (debe dejarlos pasar sin errores) y los revisa el navegador del admin al verificar.",
   "casos": [
     {
       "nombre": "formato desconocido",
@@ -89,18 +89,21 @@
       "nombre": "la solución no pasa sus tests",
       "cambios": { "01-introduccion/suma-de-variables/solucion.py": "print(a - b)\n" },
       "errores": ["solucion_falla"],
+      "requiere_ejecucion": true,
       "advertencias": []
     },
     {
       "nombre": "la solución pasa del tiempo límite",
       "cambios": { "02-funciones/saludo/solucion.py": "import time\n\n\ndef saludo(nombre):\n    time.sleep(1.2)\n    return \"Hola, \" + nombre\n" },
       "errores": ["tiempo_excedido"],
+      "requiere_ejecucion": true,
       "advertencias": []
     },
     {
       "nombre": "el código inicial ya aprueba",
       "cambios": { "01-introduccion/suma-de-variables/inicial.py": "print(a + b)\n" },
       "errores": ["inicial_aprueba"],
+      "requiere_ejecucion": true,
       "advertencias": []
     },
     {
@@ -125,6 +128,7 @@
       "nombre": "ejemplo ejecutable con salida declarada distinta",
       "cambios": { "01-introduccion/variables.md": { "reemplazar": ["```text salida\n6\n```", "```text salida\n7\n```"] } },
       "errores": ["ejecutable_salida_distinta"],
+      "requiere_ejecucion": true,
       "advertencias": []
     },
     {
