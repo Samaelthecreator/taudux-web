@@ -21,6 +21,8 @@ const PAGINAS = [
   { archivo: "src/app/features/educacion/admin/curso.html", actual: "Educación" },
   { archivo: "src/app/features/educacion/admin/cargar.html", actual: "Educación" },
   { archivo: "src/app/features/educacion/admin/vista-previa.html", actual: "Educación" },
+  { archivo: "src/app/features/educacion/admin/grupos.html", actual: "Educación" },
+  { archivo: "src/app/features/educacion/admin/grupo.html", actual: "Educación" },
 ];
 const ENLACES = [
   ["Usuarios", "/app/features/admin/usuarios.html"],

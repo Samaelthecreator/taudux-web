@@ -11,6 +11,11 @@
     edu-cargar-curso; verificar, publicar y retirar son RPC que exigen admin;
     visibilidad y estado del curso son un update que permite
     edu_cursos_write_admin.
+  - Acceso (F3, 0057): asignar por correos, mover, dar de baja, asignar
+    docentes y leer las personas de un grupo son RPC que exigen admin (las
+    inscripciones no tienen grant y los correos viven en auth.users). Crear y
+    archivar grupos y quitar docentes son escrituras directas que permiten
+    edu_grupos_write_admin y edu_grupo_docentes_write_admin.
 
   Cada función devuelve datos o lanza un Error con `code` o `message` que
   EducacionAdmin.mensajeDeError sabe traducir.
@@ -31,8 +36,10 @@
       return data;
     }
 
+    // Con `head` no viaja ninguna fila: `*` solo pide el conteo. No se nombra
+    // una columna porque no todas las tablas tienen `id` (edu_grupo_docentes).
     async function contar(tabla, filtros) {
-      let consulta = cliente.from(tabla).select("id", { count: "exact", head: true });
+      let consulta = cliente.from(tabla).select("*", { count: "exact", head: true });
       for (const [columna, valor] of Object.entries(filtros)) consulta = consulta.eq(columna, valor);
       const { count, error } = await consulta;
       if (error) throw error;
@@ -150,9 +157,85 @@
       return revisar(await cliente.rpc("edu_retirar_version", { p_version_id: versionId }));
     }
 
+    /** Los grupos de un curso (el abierto incluido) con sus alumnos activos y docentes. */
+    async function listarGrupos(cursoId) {
+      const grupos = revisar(await cliente.from("edu_grupos")
+        .select("id,nombre,institucion,es_abierto,archivado,modo_navegacion,inicia_en,termina_en,creado_en")
+        .eq("curso_id", cursoId)
+        .order("creado_en"));
+      return Promise.all(grupos.map(async (grupo) => {
+        const [alumnos, docentes] = await Promise.all([
+          contar("edu_inscripciones", { grupo_id: grupo.id, estado: "activa" }),
+          contar("edu_grupo_docentes", { grupo_id: grupo.id }),
+        ]);
+        return { ...grupo, alumnos, docentes };
+      }));
+    }
+
+    /** Un grupo normal: el abierto es de la autoinscripción (F3b). */
+    async function crearGrupo(cursoId, datos) {
+      const fila = {
+        curso_id: cursoId,
+        nombre: String(datos.nombre || "").trim(),
+        institucion: String(datos.institucion || "").trim() || null,
+        modo_navegacion: datos.modo_navegacion === "libre" ? "libre" : "progresivo",
+        es_abierto: false,
+      };
+      return revisar(await cliente.from("edu_grupos").insert(fila).select("id"))[0];
+    }
+
+    async function actualizarGrupo(grupoId, cambios) {
+      return revisar(await cliente.from("edu_grupos").update(cambios).eq("id", grupoId).select("*"))[0];
+    }
+
+    /**
+     * El grupo con su curso, sus alumnos y docentes (con correo) y los grupos
+     * a los que se puede mover a un alumno: vigentes, normales y distintos.
+     */
+    async function leerGrupo(grupoId) {
+      const grupos = revisar(await cliente.from("edu_grupos").select("*").eq("id", grupoId).limit(1));
+      if (grupos.length === 0) return null;
+      const grupo = grupos[0];
+      const [cursos, personas, hermanos] = await Promise.all([
+        cliente.from("edu_cursos").select("id,slug,titulo,estado").eq("id", grupo.curso_id).limit(1).then(revisar),
+        cliente.rpc("edu_personas_grupo", { p_grupo_id: grupoId }).then(revisar),
+        cliente.from("edu_grupos").select("id,nombre,archivado,es_abierto").eq("curso_id", grupo.curso_id)
+          .order("nombre").then(revisar),
+      ]);
+      const destinos = hermanos
+        .filter((g) => g.id !== grupo.id && !g.archivado && !g.es_abierto)
+        .map(({ id, nombre }) => ({ id, nombre }));
+      return { grupo, curso: cursos[0] || null, personas, destinos };
+    }
+
+    /** §5.2: devuelve {asignados, ya_inscritos, sin_cuenta}. */
+    async function asignarCorreos(grupoId, correos) {
+      return revisar(await cliente.rpc("edu_asignar_manual", { p_grupo_id: grupoId, p_emails: correos }));
+    }
+
+    async function moverInscripcion(inscripcionId, grupoId) {
+      return revisar(await cliente.rpc("edu_mover_inscripcion", { p_inscripcion_id: inscripcionId, p_grupo_id: grupoId }));
+    }
+
+    async function darBaja(inscripcionId) {
+      return revisar(await cliente.rpc("edu_dar_baja", { p_inscripcion_id: inscripcionId }));
+    }
+
+    /** {resultado: asignado | ya_asignado | sin_cuenta}. */
+    async function asignarDocente(grupoId, correo) {
+      return revisar(await cliente.rpc("edu_asignar_docente", { p_grupo_id: grupoId, p_email: correo }));
+    }
+
+    async function quitarDocente(grupoId, userId) {
+      return revisar(await cliente.from("edu_grupo_docentes").delete()
+        .eq("grupo_id", grupoId).eq("user_id", userId).select("grupo_id"));
+    }
+
     return Object.freeze({
       listarCursos, leerCurso, actualizarCurso, leerVersion, subirPaquete, cargar,
       guardarVerificacion, publicar, retirar,
+      listarGrupos, crearGrupo, actualizarGrupo, leerGrupo, asignarCorreos, moverInscripcion,
+      darBaja, asignarDocente, quitarDocente,
     });
   }
 

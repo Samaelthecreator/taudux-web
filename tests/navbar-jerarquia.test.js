@@ -375,7 +375,7 @@ test("children render inside the accordion panel with the indentation class", ()
 
   const panelInterior = panel.children[0];
   const textos = panelInterior.children.map((hijo) => hijo.textContent);
-  assert.deepEqual(textos, ["Cursos", "Slides", "Notas", "Código"]);
+  assert.deepEqual(textos, ["Cursos", "Educación", "Slides", "Notas", "Código"]);
 
   panelInterior.children.forEach((hijo) => {
     assert.match(hijo.className, /\bnav-menu__link--child\b/, `${hijo.textContent} debe tener la clase de indentación`);
@@ -684,4 +684,24 @@ test("the dropdown grows to the window height instead of a fixed cap", () => {
   assert.match(cuerpo, /max-block-size:\s*calc\(100dvh\s*-\s*var\(--navbar-height\)\s*-\s*1\.5rem\)/);
   assert.doesNotMatch(cuerpo, /70vh|480px/, "el tope fijo no vuelve");
   assert.match(cuerpo, /overflow-y:\s*auto/, "si igual no cabe, scrollea por dentro");
+});
+
+/*
+  «Educación» (educación autoprogresiva, F3.4): hijo de Academy que abre
+  «Mis cursos», solo con sesión, como «Mi cuenta». Decisión del 2026-12-11
+  (§11 de la especificación).
+*/
+test("Educación lives in Academy, right after Cursos, opens Mis cursos and only shows with a session", () => {
+  const { ENLACES_NAVEGACION_BASE, filtrarEnlacesVisibles } = cargarNavbar();
+  const academy = ENLACES_NAVEGACION_BASE.find((enlace) => enlace.texto === "Academy");
+  const hijo = academy.hijos.find((h) => h.texto === "Educación");
+  assert.ok(hijo, "Academy debe tener Educación");
+  assert.equal(hijo.href, "/app/features/educacion/mis-cursos.html");
+  assert.equal(hijo.habilitado, true);
+  assert.equal(hijo.soloSesion, true);
+
+  const textosDe = (opciones) => filtrarEnlacesVisibles(ENLACES_NAVEGACION_BASE, opciones)
+    .find((enlace) => enlace.texto === "Academy").hijos.map((h) => h.texto);
+  assert.ok(!textosDe({ esAdmin: false, haySesion: false }).includes("Educación"));
+  assert.ok(textosDe({ esAdmin: false, haySesion: true }).includes("Educación"));
 });

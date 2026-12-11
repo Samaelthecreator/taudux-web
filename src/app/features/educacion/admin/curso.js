@@ -4,7 +4,7 @@
   y retirar.
 
   Publicar exige la verificación en verde (edu_publicar_version la vuelve a
-  exigir en la base). Grupos y panel llegan en F3 y F5.
+  exigir en la base). Los grupos tienen su propia pantalla (F3); el panel llega en F5.
 
   Depende de educacion-admin.ui.js (y lo que este pide) y confirm-dialog.js.
 */
@@ -53,6 +53,7 @@
     ].filter(Boolean);
     el("eduCursoMeta").textContent = partes.join(" · ");
     el("eduCursoCargar").href = RUTAS.cargar(curso.slug);
+    el("eduCursoGrupos").href = RUTAS.grupos(curso.slug);
     el("eduCursoAcciones").hidden = false;
 
     const estado = el("eduCursoEstado");

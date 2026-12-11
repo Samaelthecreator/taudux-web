@@ -1,5 +1,5 @@
 /*
-  Lo común a las cuatro pantallas de admin de Educación: el arranque de admin,
+  Lo común a las pantallas de admin de Educación: el arranque de admin,
   el servicio ya creado, un constructor de nodos (todo el texto entra por
   textContent, nunca por innerHTML) y los formatos de fecha.
 
@@ -15,6 +15,8 @@
     cargar: (slug) => `/app/features/educacion/admin/cargar.html${slug ? `?curso=${encodeURIComponent(slug)}` : ""}`,
     verificar: (versionId) => `/app/features/educacion/admin/cargar.html?version=${encodeURIComponent(versionId)}`,
     vistaPrevia: (versionId) => `/app/features/educacion/admin/vista-previa.html?version=${encodeURIComponent(versionId)}`,
+    grupos: (slug) => `/app/features/educacion/admin/grupos.html?curso=${encodeURIComponent(slug)}`,
+    grupo: (grupoId) => `/app/features/educacion/admin/grupo.html?grupo=${encodeURIComponent(grupoId)}`,
   });
 
   const formatoFecha = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" });

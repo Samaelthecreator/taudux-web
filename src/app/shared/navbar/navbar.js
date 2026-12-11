@@ -43,6 +43,10 @@ const ENLACES_NAVEGACION_BASE = [
     texto: "Academy",
     hijos: [
       { texto: "Cursos", href: "/app/features/courses/cursos.html", habilitado: true },
+      // Los cursos autoprogresivos del alumno (educación, F3.4): abre «Mis
+      // cursos». Solo con sesión: sin ella no hay inscripciones que mostrar
+      // (2026-12-11; el usuario pidió «Educación» en vez de «Mis cursos»).
+      { texto: "Educación", href: "/app/features/educacion/mis-cursos.html", habilitado: true, soloSesion: true },
       // El visor de presentaciones: cada una es un deck HTML autocontenido.
       { texto: "Slides", href: "/app/features/slides/", habilitado: true },
       // Ya existía como marcador de posición; ahora la sección existe.

@@ -201,10 +201,17 @@
     forbidden: "Solo los administradores pueden cargar cursos.",
     auth_required: "Tu sesión venció. Vuelve a iniciar sesión.",
     verificacion_pendiente: "Verifica las soluciones antes de publicar: la verificación tiene que pasar.",
-    curso_archivado: "El curso está archivado. Reactívalo antes de publicar.",
+    curso_archivado: "El curso está archivado. Reactívalo primero.",
     version_no_cargada: "Esta versión ya no está cargada: alguien la publicó o la retiró. Recarga la página.",
     version_ya_retirada: "Esta versión ya estaba retirada. Recarga la página.",
     solo_admin: "Solo los administradores pueden hacer esto.",
+    // Acceso (0057).
+    grupo_no_existe: "Ese grupo ya no existe. Recarga la página.",
+    grupo_archivado: "El grupo está archivado. Reactívalo primero.",
+    grupo_abierto: "El grupo de inscripción abierta no admite asignaciones ni docentes.",
+    grupo_de_otro_curso: "Ese grupo es de otro curso.",
+    inscripcion_no_existe: "Ese alumno ya no está inscrito. Recarga la página.",
+    demasiados_correos: "Pega como máximo 500 correos a la vez.",
   });
 
   function mensajeDeError(error) {
@@ -223,6 +230,54 @@
   }
 
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+  /*
+    Correos pegados en «Asignar»: uno por renglón, o separados por coma o
+    punto y coma. Minúsculas, sin espacios en los extremos y sin repetidos,
+    como los normaliza edu_asignar_manual (0057). Los espacios de en medio se
+    quedan: la base reporta ese correo como sin cuenta en vez de juntarlo con
+    otro que sí exista.
+  */
+  function separarCorreos(texto) {
+    const vistos = new Set();
+    for (const parte of String(texto || "").split(/[\r\n,;]+/)) {
+      const correo = parte.trim().toLowerCase();
+      if (correo) vistos.add(correo);
+    }
+    return [...vistos];
+  }
+
+  function resumenAsignacion(r) {
+    return [
+      plural(r.asignados.length, "inscrito", "inscritos"),
+      plural(r.ya_inscritos.length, "ya estaba inscrito", "ya estaban inscritos"),
+      `${r.sin_cuenta.length} sin cuenta en Taudux`,
+    ].join(" · ");
+  }
+
+  const ESTADOS_INSCRIPCION = Object.freeze({ activa: "Activo", baja: "De baja" });
+  const ORIGENES = Object.freeze({ manual: "Por correo", codigo: "Con código", publico: "Inscripción abierta" });
+  const textoEstadoInscripcion = (estado) => ESTADOS_INSCRIPCION[estado] || estado;
+  const textoOrigen = (origen) => ORIGENES[origen] || origen;
+
+  // Nombres de modo_navegacion (D14). La maqueta 3 decía «Con profesor»; el
+  // usuario pidió «Con docente» el 2026-12-11, como en el resto de la sección.
+  const MODOS = Object.freeze([
+    Object.freeze({ valor: "progresivo", texto: "Autoprogresivo" }),
+    Object.freeze({ valor: "libre", texto: "Con docente" }),
+  ]);
+  const textoModo = (modo) => (modo === "libre" ? "Con docente" : "Autoprogresivo");
+
+  /**
+   * Por qué un grupo no admite asignaciones, movimientos ni docentes, con las
+   * mismas reglas que edu_grupo_para_asignar (0057); null si los admite.
+   */
+  function motivoSinAsignar(grupo, curso) {
+    if (grupo.archivado) return "El grupo está archivado: reactívalo en la lista de grupos para asignar alumnos o docentes.";
+    if (grupo.es_abierto) return "Es el grupo de inscripción abierta: los alumnos entran solos y no lleva docentes.";
+    if (curso && curso.estado === "archivado") return "El curso está archivado: reactívalo para asignar alumnos o docentes.";
+    return null;
+  }
 
   function resumenVerificacion(v) {
     if (v.aprobada) {
@@ -252,6 +307,13 @@
     mensajeDeError,
     versionPyodide,
     resumenVerificacion,
+    separarCorreos,
+    resumenAsignacion,
+    textoEstadoInscripcion,
+    textoOrigen,
+    MODOS,
+    textoModo,
+    motivoSinAsignar,
   });
 
   if (typeof module === "object" && module.exports) module.exports = api;
