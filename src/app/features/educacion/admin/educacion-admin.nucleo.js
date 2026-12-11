@@ -260,6 +260,20 @@
   const textoEstadoInscripcion = (estado) => ESTADOS_INSCRIPCION[estado] || estado;
   const textoOrigen = (origen) => ORIGENES[origen] || origen;
 
+  // Nombres de la maqueta 3 para modo_navegacion (D14).
+  const textoModo = (modo) => (modo === "libre" ? "Con profesor" : "Autoprogresivo");
+
+  /**
+   * Por qué un grupo no admite asignaciones, movimientos ni docentes, con las
+   * mismas reglas que edu_grupo_para_asignar (0057); null si los admite.
+   */
+  function motivoSinAsignar(grupo, curso) {
+    if (grupo.archivado) return "El grupo está archivado: reactívalo en la lista de grupos para asignar alumnos o docentes.";
+    if (grupo.es_abierto) return "Es el grupo de inscripción abierta: los alumnos entran solos y no lleva docentes.";
+    if (curso && curso.estado === "archivado") return "El curso está archivado: reactívalo para asignar alumnos o docentes.";
+    return null;
+  }
+
   function resumenVerificacion(v) {
     if (v.aprobada) {
       const motor = v.pyodide ? ` (Pyodide ${v.pyodide})` : "";
@@ -292,6 +306,8 @@
     resumenAsignacion,
     textoEstadoInscripcion,
     textoOrigen,
+    textoModo,
+    motivoSinAsignar,
   });
 
   if (typeof module === "object" && module.exports) module.exports = api;

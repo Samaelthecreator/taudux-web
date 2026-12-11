@@ -170,3 +170,16 @@ test("leerGrupo de un grupo que no existe es null", async () => {
   const servicio = crearServicioEducacionAdmin(clienteFalso({ edu_grupos: { data: [], error: null } }));
   assert.equal(await servicio.leerGrupo("nada"), null);
 });
+
+test("textoModo usa los nombres de la maqueta: con profesor o autoprogresivo", () => {
+  assert.equal(N.textoModo("libre"), "Con profesor");
+  assert.equal(N.textoModo("progresivo"), "Autoprogresivo");
+});
+
+test("motivoSinAsignar explica por qué un grupo no admite alumnos ni docentes, o es null", () => {
+  const curso = { estado: "borrador" };
+  assert.equal(N.motivoSinAsignar({ archivado: false, es_abierto: false }, curso), null);
+  assert.match(N.motivoSinAsignar({ archivado: true, es_abierto: false }, curso), /grupo está archivado/);
+  assert.match(N.motivoSinAsignar({ archivado: false, es_abierto: true }, curso), /inscripción abierta/);
+  assert.match(N.motivoSinAsignar({ archivado: false, es_abierto: false }, { estado: "archivado" }), /curso está archivado/);
+});

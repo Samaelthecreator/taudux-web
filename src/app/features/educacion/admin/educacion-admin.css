@@ -411,4 +411,114 @@
     margin: 0 0 0.25rem;
     font-weight: 600;
   }
+
+  /* --- Grupos y grupo (maqueta 3, F3) --------------------------------------- */
+
+  .edu-admin__formulario {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: 26rem;
+  }
+
+  .edu-admin__formulario--ancho {
+    max-inline-size: var(--ancho-lectura);
+  }
+
+  .edu-admin__formulario .edu-admin__acciones {
+    margin-block-start: 0.5rem;
+  }
+
+  .edu-admin__formulario textarea.field {
+    inline-size: 100%;
+    resize: vertical;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.85rem;
+  }
+
+  .edu-admin__aviso {
+    margin-block: 0 1rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-warning) 55%, transparent);
+    border-radius: 0.6rem;
+    color: var(--color-warning);
+    font-size: 0.9rem;
+  }
+
+  /* Pestañas: scrollean en su fila si no caben; la página nunca. */
+  .edu-admin__pestanas {
+    display: flex;
+    gap: 0.25rem;
+    margin-block-end: 1rem;
+    border-bottom: var(--border-subtle);
+    overflow-x: auto;
+  }
+
+  .edu-admin__pestana {
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .edu-admin__pestana[aria-selected="true"] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .edu-admin__pestana:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  /* El select de «Mover a…» comparte fila con los botones de la tabla. */
+  .edu-admin__mover {
+    inline-size: auto;
+    padding-block: 0.3rem;
+    font-size: 0.8rem;
+  }
+
+  .edu-admin__reporte {
+    display: grid;
+    gap: 0.9rem;
+    margin-block-start: 1.25rem;
+  }
+
+  .edu-admin__reporte-grupo {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .edu-admin__reporte-lista {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+  }
+
+  /* Correos sin cuenta en Taudux: en rojo, no detienen la asignación (L49). */
+  .edu-admin__sin-cuenta {
+    color: var(--color-error-text, var(--color-error));
+  }
+
+  .edu-admin__personas {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .edu-admin__personas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    overflow-wrap: anywhere;
+  }
 }

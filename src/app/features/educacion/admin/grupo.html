@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fuera de buscadores: administración de los cursos autoprogresivos. -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/assets/images/1.png">
+  <title>Grupo | Taudux</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/app/shared/floating-menu/floating-menu.css">
+  <link rel="stylesheet" href="/app/shared/navbar/navbar.css">
+  <link rel="stylesheet" href="/app/shared/button/button.css">
+  <link rel="stylesheet" href="/app/shared/panel/panel.css">
+  <link rel="stylesheet" href="/app/shared/field/field.css">
+  <link rel="stylesheet" href="/app/shared/toast/toast.css">
+  <link rel="stylesheet" href="/app/shared/confirm-dialog/confirm-dialog.css">
+  <!-- El arranque de administración (#adminStartup) reusa el markup de las
+       pantallas de cursos, y sus estilos viven acá: mismo criterio que las
+       demás páginas de Administración. -->
+  <link rel="stylesheet" href="/app/features/courses/gestionar-cursos.css">
+  <link rel="stylesheet" href="/app/shared/admin-nav/admin-nav.css">
+  <link rel="stylesheet" href="/app/features/educacion/admin/educacion-admin.css">
+  <script defer src="/app/core/analytics/ga4.js"></script>
+</head>
+
+<body>
+  <!-- Estrellas de fondo: qr.fondo.js las carga en este div (admin-nav.css lo
+       posiciona). -->
+  <div id="particles-fondo" aria-hidden="true"></div>
+
+  <nav class="navbar" id="adminNavbar" aria-label="Navegación principal" hidden>
+    <a href="/" class="navbar__brand">
+      <img src="/assets/images/logo-horizontal2.png" alt="Taudux logo" class="navbar__logo">
+    </a>
+    <div class="navbar__links navbar__links--visible navbar__links--simple">
+      <a href="#" id="accessBtn" class="navbar__link button button--access">Salir</a>
+    </div>
+  </nav>
+
+  <main class="edu-admin">
+    <div class="u-contenedor">
+      <!-- Arranque compartido: exige sesión, exige rol admin, y sólo entonces
+           revela #adminContent. El gate real es la RLS de las tablas edu_*
+           (0055) y el es_admin() de las RPC de 0056 y 0057; esto es la puerta de UX. -->
+      <section class="courses__startup-status panel panel--spacious" id="adminStartup" role="status"
+        aria-live="polite" aria-busy="true" tabindex="-1">
+        <div class="courses__startup-loader" id="adminStartupLoader" aria-hidden="true"></div>
+        <p class="courses__startup-announcement" id="adminStartupLoadingMessage">
+          Cargando el grupo.
+        </p>
+        <div class="courses__startup-error" id="adminStartupError" hidden>
+          <h2 class="courses__subtitle" id="adminStartupTitle">
+            No se pudo abrir el grupo
+          </h2>
+          <p class="courses__startup-message" id="adminStartupMessage"></p>
+          <div class="courses__startup-actions">
+            <button class="button button--outline" type="button" id="adminStartupRetry" hidden>Reintentar</button>
+            <a class="button button--outline" href="/">Volver al inicio</a>
+          </div>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="edu-admin__nota panel">Necesitas habilitar JavaScript para administrar los cursos.</p>
+      </noscript>
+
+      <div class="admin-layout" id="adminContent" hidden>
+        <!-- Menú de la sección Administración: el mismo en todas las páginas
+             de admin, con aria-current en la propia. Lo fija
+             tests/admin-nav.test.js. -->
+        <nav class="admin-nav" aria-label="Secciones de administración">
+          <p class="admin-nav__titulo" aria-hidden="true">Administración</p>
+          <a class="admin-nav__link" href="/app/features/admin/usuarios.html">Usuarios</a>
+          <a class="admin-nav__link" href="/app/features/transactions/admin.html">Extractor</a>
+          <a class="admin-nav__link" href="/app/features/qr/admin.html">QR</a>
+          <a class="admin-nav__link" href="/app/features/educacion/admin/cursos.html" aria-current="page">Educación</a>
+        </nav>
+
+        <div class="admin-layout__contenido">
+          <header class="admin-cabecera">
+            <p class="edu-admin__migas">
+              <a href="/app/features/educacion/admin/cursos.html">Educación · Cursos</a>
+              <span aria-hidden="true">›</span>
+              <a id="eduGrupoCurso" href="/app/features/educacion/admin/cursos.html">Curso</a>
+              <span aria-hidden="true">›</span>
+              <a id="eduGrupoGrupos" href="/app/features/educacion/admin/cursos.html">Grupos</a>
+            </p>
+            <h1 class="admin-cabecera__titulo" id="eduGrupoTitulo">Grupo</h1>
+            <p class="edu-admin__meta" id="eduGrupoMeta"></p>
+          </header>
+
+          <p class="edu-admin__error" id="eduGrupoError" role="alert" hidden></p>
+
+          <div id="eduGrupoCuerpo" hidden>
+            <p class="edu-admin__aviso" id="eduGrupoAviso" role="status" hidden></p>
+
+            <div class="edu-admin__pestanas" role="tablist" aria-label="Secciones del grupo">
+              <button class="edu-admin__pestana" type="button" role="tab" id="eduTabAlumnos"
+                aria-controls="eduPanelAlumnos" aria-selected="true">Alumnos</button>
+              <button class="edu-admin__pestana" type="button" role="tab" id="eduTabAsignar"
+                aria-controls="eduPanelAsignar" aria-selected="false" tabindex="-1">Asignar</button>
+              <button class="edu-admin__pestana" type="button" role="tab" id="eduTabDocentes"
+                aria-controls="eduPanelDocentes" aria-selected="false" tabindex="-1">Docentes</button>
+            </div>
+
+            <section class="panel panel--spacious" role="tabpanel" id="eduPanelAlumnos" aria-labelledby="eduTabAlumnos">
+              <div class="edu-admin__lista" id="eduAlumnosLista" aria-live="polite"></div>
+              <p class="edu-admin__nota">
+                Dar de baja conserva su progreso y sus envíos; el alumno deja de ver el curso.
+                Para reactivarlo, vuelve a asignar su correo en «Asignar».
+              </p>
+            </section>
+
+            <section class="panel panel--spacious" role="tabpanel" id="eduPanelAsignar" aria-labelledby="eduTabAsignar" hidden>
+              <form class="edu-admin__formulario edu-admin__formulario--ancho" id="eduAsignarForm" novalidate>
+                <label class="edu-admin__ajuste-titulo" for="eduAsignarCorreos">Correos</label>
+                <textarea class="field" id="eduAsignarCorreos" rows="8" spellcheck="false"
+                  placeholder="Un correo por renglón, o separados por coma"></textarea>
+                <p class="edu-admin__nota" id="eduAsignarCuenta" aria-live="polite">0 correos</p>
+                <div class="edu-admin__acciones">
+                  <button class="button button--glow" type="submit" id="eduAsignarBoton">Asignar</button>
+                </div>
+              </form>
+              <div class="edu-admin__reporte" id="eduAsignarReporte" aria-live="polite" hidden></div>
+              <p class="edu-admin__nota">
+                Solo se inscriben los correos que ya tienen cuenta en Taudux. Los que no, salen en
+                rojo: pide a esas personas que se registren y vuelve a asignarlas. Quien ya está
+                en otro grupo de este curso no se mueve.
+              </p>
+            </section>
+
+            <section class="panel panel--spacious" role="tabpanel" id="eduPanelDocentes" aria-labelledby="eduTabDocentes" hidden>
+              <div class="edu-admin__lista" id="eduDocentesLista" aria-live="polite"></div>
+              <form class="edu-admin__formulario" id="eduDocenteForm" novalidate>
+                <label class="edu-admin__ajuste-titulo" for="eduDocenteCorreo">Agregar docente por correo</label>
+                <input class="field" id="eduDocenteCorreo" type="email" autocomplete="off" spellcheck="false">
+                <div class="edu-admin__acciones">
+                  <button class="button button--outline" type="submit" id="eduDocenteBoton">Agregar</button>
+                </div>
+                <p class="edu-admin__error" id="eduDocenteError" role="alert" hidden></p>
+              </form>
+              <p class="edu-admin__nota">
+                El docente verá el panel de progreso solo de sus grupos (llega en una fase
+                posterior). No puede editar el curso ni los grupos.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/core/supabase/supabase-client.js"></script>
+  <script src="/app/core/auth/auth.service.js"></script>
+  <script src="/app/core/telemetry/operaciones.js"></script>
+  <script src="/app/shared/navbar/navbar.js"></script>
+  <script src="/app/shared/toast/toast.js"></script>
+  <script src="/app/shared/confirm-dialog/confirm-dialog.js"></script>
+  <script src="/app/features/courses/admin-startup.js"></script>
+  <script src="/app/features/educacion/admin/educacion-admin.nucleo.js"></script>
+  <script src="/app/features/educacion/admin/educacion-admin.service.js"></script>
+  <script src="/app/features/educacion/admin/educacion-admin.ui.js"></script>
+  <script src="/app/features/educacion/admin/grupo.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles-engine@2/tsparticles.engine.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+  <script src="/app/features/qr/qr.fondo.js"></script>
+</body>
+
+</html>
