@@ -44,6 +44,22 @@
     list-style: none;
   }
 
+  /* .panel no trae padding propio (solo .panel--spacious, demasiado para una
+     tarjeta): sin esto el texto quedaba pegado al borde. */
+  .mis-cursos__curso,
+  .mis-cursos__vacio,
+  .mis-cursos__estado {
+    padding: 1.25rem 1.5rem;
+  }
+
+  @media (max-width: 480px) {
+    .mis-cursos__curso,
+    .mis-cursos__vacio,
+    .mis-cursos__estado {
+      padding: 1rem;
+    }
+  }
+
   .mis-cursos__curso {
     display: grid;
     gap: 0.5rem;
