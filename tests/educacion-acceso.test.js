@@ -139,7 +139,11 @@ test("listarGrupos trae los grupos del curso con sus alumnos activos y docentes"
   const cliente = clienteFalso({
     edu_grupos: { data: [{ id: "g1", nombre: "Uno", es_abierto: false, archivado: false }], error: null },
     edu_inscripciones: (r) => ({ count: r.pasos.some(([m, c, v]) => m === "eq" && c === "estado" && v === "activa") ? 4 : -1, error: null }),
-    edu_grupo_docentes: { count: 2, error: null },
+    // edu_grupo_docentes no tiene columna id (su llave es grupo_id + user_id):
+    // pedirla da 42703 en la base real, como pasó en producción el 2026-12-11.
+    edu_grupo_docentes: (r) => (r.pasos.some(([m, c]) => m === "select" && /\bid\b/.test(c))
+      ? { count: null, error: { code: "42703", message: "column edu_grupo_docentes.id does not exist" } }
+      : { count: 2, error: null }),
   });
   const servicio = crearServicioEducacionAdmin(cliente);
   assert.deepEqual(await servicio.listarGrupos("c1"),

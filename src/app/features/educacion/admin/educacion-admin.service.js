@@ -36,8 +36,10 @@
       return data;
     }
 
+    // Con `head` no viaja ninguna fila: `*` solo pide el conteo. No se nombra
+    // una columna porque no todas las tablas tienen `id` (edu_grupo_docentes).
     async function contar(tabla, filtros) {
-      let consulta = cliente.from(tabla).select("id", { count: "exact", head: true });
+      let consulta = cliente.from(tabla).select("*", { count: "exact", head: true });
       for (const [columna, valor] of Object.entries(filtros)) consulta = consulta.eq(columna, valor);
       const { count, error } = await consulta;
       if (error) throw error;
